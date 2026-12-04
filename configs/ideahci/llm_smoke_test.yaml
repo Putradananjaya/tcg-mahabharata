@@ -1,0 +1,61 @@
+# IDEAHCI-0 Langkah 4 (docs/FASE_IDEAHCI_0_SPEC.md): smoke test of local LLMs
+# (Ollama) as proposers of the 25 card parameters. Checks output format,
+# BOUNDS, lore constraints, latency and determinism. No simulation, no
+# win-rate evaluation.
+#
+# Like the other configs in this repo, this file documents the run; the
+# runner defines the same constants in code (no YAML parser is a dependency).
+
+extends: ../base.yaml
+
+experiment:
+  id: ideahci_llm_smoke_test
+  runner: experiments/ideahci/llm_smoke_test.py
+
+runtime:
+  server: ollama
+  host: http://localhost:11434
+  endpoint: /api/generate     # /api/chat ignores `format` for qwen3.5 with thinking off in several Ollama versions (issue #14645)
+  hardware: Apple Silicon Mac, 16 GB unified memory   # human decision 2026-12-04
+
+models:                        # final choice is a human decision after this run (Aturan 5)
+  - {tag: "qwen3.5:9b", role: primary, think: false}
+  - {tag: "llama3.1:8b", role: fallback, think: null}   # no thinking mode; field omitted
+
+calls:
+  warmup: 1                    # loads the model; excluded from all statistics
+  sampled: 20
+  sampling_temperature: 0.7    # provisional; fixed before any result was seen
+  seeds: base_seed + i         # i = 0..19
+  determinism: 5               # identical calls
+  determinism_temperature: 0.0
+  determinism_seed: base_seed
+
+options:
+  num_ctx: 8192
+  num_predict: 1024
+  call_timeout_s: 900
+  keep_alive: 10m
+
+prompt:
+  theta: src.simulator.fitness.SMART_START
+  bounds: src.simulator.fitness.BOUNDS
+  lore_constraints: src.constraints.lore.LORE_CONSTRAINTS   # all 18, with rationale and source
+  balance_context: results/ideahci/exp03_balance_matrix_v2.json (smart_start)
+  rationale_max_words: 120
+  output_schema: src.agents_llm.theta_schema.theta_json_schema   # rationale first, then 25 bounded integers
+
+metrics:                       # rates over all 20 sampled calls, failed calls included in n, Wilson 95% CI
+  - json_valid
+  - complete                   # all 25 keys present as integers
+  - within_bounds
+  - lore_feasible              # src.constraints.lore.feasibility_report
+  - within_bounds_and_lore_feasible
+  - lore_violations_per_complete_proposal
+  - wall_latency_s
+  - output_tokens
+  - output_tokens_per_s
+  - determinism_all_identical
+
+output:
+  artifact: results/ideahci/llm_smoke_test.json   # every raw response stored unchanged
