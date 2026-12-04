@@ -1,0 +1,46 @@
+# IDEAHCI-0 Langkah 3 (docs/FASE_IDEAHCI_0_SPEC.md): impact of the heal fix.
+# Re-runs the exp03 Fase 3 pipeline unchanged on the revised engine
+# (heal_active_card, rules_spec.md 4.3 "Revisi 2026-12-04"), with the same
+# parameter sets and seeds as configs/exp03_balance_matrix.yaml, then places
+# the result side by side with the IJ-AI-era artifact.
+#
+# Like the other configs in this repo, this file documents the run; the
+# runner defines the same constants in code (no YAML parser is a dependency).
+
+extends: ../base.yaml
+
+experiment:
+  id: ideahci_exp03_balance_matrix_v2
+  runner: experiments/ideahci/exp03_balance_matrix_v2.py
+  pipeline: experiments/exp03_balance_matrix.py::run_pipeline   # reused unchanged
+
+engine:
+  revision: heal_active_card   # Sabda Rahayu heals the attacker's active card
+  compared_against_tag: ijai-engine-v1
+
+factions: [SATWIKA, RAJASIKA, TAMASIKA]
+
+parameter_sets:
+  - {label: smart_start, source: "src.simulator.fitness.SMART_START", seed_offset: 0}
+  - {label: ga_balanced, source: "data/ga_balanced_params.json", seed_offset: 100000000}
+
+matrix:
+  n_match: 20000        # see CLAIMS_LEDGER.md "Win-rate reporting standard"
+  base_seed: 20260801
+  include_mirror_matches: true   # mirror matches use exp03's temporary-label workaround
+
+restricted_play:
+  faction: SATWIKA
+  mechanic: heal_active_card     # Sabda Rahayu
+  opponent: TAMASIKA
+  n: 20000              # paired (common random numbers)
+
+comparison:
+  old_artifact: results/exp03_balance_matrix.json
+  statistic: per-cell difference in win rate (pp), descriptive only
+
+output:
+  artifact: results/ideahci/exp03_balance_matrix_v2.json
+  figures:
+    - figures/ideahci/payoff_matrix_3x3_smart_start.png
+    - figures/ideahci/payoff_matrix_3x3_ga_balanced.png

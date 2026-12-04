@@ -77,7 +77,13 @@ def build_rank_map(faction_deck: dict) -> dict:
     return rank_map
 
 
-def run_pipeline(params: dict, label: str, seed_offset: int) -> dict:
+def run_pipeline(params: dict, label: str, seed_offset: int, figures_dir: Path = ROOT / "figures") -> dict:
+    """Run the full Fase 3 metric pipeline for one parameter set.
+
+    figures_dir defaults to the original figures/ folder, so this script's
+    own behavior is unchanged; experiments/ideahci/exp03_balance_matrix_v2.py
+    passes figures/ideahci/ so the IJ-AI figures are not overwritten.
+    """
     print(f"\n{'=' * 70}\n=== Parameter set: {label} ===\n{'=' * 70}")
 
     satwika, rajasika, tamasika = build_faction_decks(params)
@@ -209,11 +215,11 @@ def run_pipeline(params: dict, label: str, seed_offset: int) -> dict:
         "restricted_play_satwika_heal_vs_tamasika": depth,
     }
 
-    make_figure(matrix, label)
+    make_figure(matrix, label, figures_dir)
     return result
 
 
-def make_figure(matrix, label: str):
+def make_figure(matrix, label: str, figures_dir: Path = ROOT / "figures"):
     # Diverging colormap centered at 50% (this is polarity data --
     # above/below fair -- per the dataviz color-formula, not a
     # sequential/rainbow scale).
@@ -247,8 +253,7 @@ def make_figure(matrix, label: str):
     )
     fig.text(0.5, -0.02, caption, ha="center", fontsize=8, wrap=True)
     fig.tight_layout()
-    figures_dir = ROOT / "figures"
-    figures_dir.mkdir(exist_ok=True)
+    figures_dir.mkdir(parents=True, exist_ok=True)
     fig.savefig(figures_dir / f"payoff_matrix_3x3_{label}.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
