@@ -202,8 +202,12 @@ Within a single `attack()` call, in this order:
 - **Alasan:** mekanik khas faksi Satwika dan parameter `stw_yudhistira_heal` (salah
   satu dari 25 dimensi `BOUNDS`) sebelumnya tidak berpengaruh sama sekali.
 - **Konsekuensi:** pemilihan target acak (`random.choice`) dihapus, sehingga urutan
-  konsumsi RNG berubah. **Semua hasil simulasi di branch ini berbeda dari hasil
-  IJ-AI walaupun seed sama.** Hasil IJ-AI tetap direproduksi dari tag `ijai-engine-v1`.
+  konsumsi RNG berubah **pada pertandingan yang melibatkan Satwika** (hanya di sana
+  efek ini dipicu). Hasil pertandingan tersebut berbeda dari hasil IJ-AI walaupun seed
+  sama. Pertandingan tanpa Satwika (Rajasika vs Tamasika, dan mirror match keduanya)
+  tidak memicu efek ini, sehingga identik dengan engine lama untuk seed yang sama;
+  ini terverifikasi di `results/ideahci/exp03_balance_matrix_v2.json` (jumlah menang
+  dan n sama persis per sel). Hasil IJ-AI tetap direproduksi dari tag `ijai-engine-v1`.
 - Nama efek diganti di: `src/domain/models.py`, `src/simulator/fitness.py`,
   `src/domain/card_repository.py`, `data/satwika.json`, `data_scifi/terran.json`,
   `experiments/exp03_balance_matrix.py`, `experiments/genetic_balance.py`.
