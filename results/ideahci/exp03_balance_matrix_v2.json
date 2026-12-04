@@ -1,0 +1,842 @@
+{
+  "experiment": "ideahci_exp03_balance_matrix_v2",
+  "spec": "docs/FASE_IDEAHCI_0_SPEC.md (Langkah 3)",
+  "config": "configs/ideahci/exp03_balance_matrix_v2.yaml",
+  "engine_revision": "heal_active_card (src/simulator/rules_spec.md 4.3, Revisi 2026-12-04)",
+  "N_MATCH": 20000,
+  "BASE_SEED": 20260801,
+  "parameter_sets": {
+    "smart_start": {
+      "seed_offset": 0
+    },
+    "ga_balanced": {
+      "seed_offset": 100000000
+    }
+  },
+  "provenance": {
+    "git_commit": "e720c1a26ff7e0ce3829cab8ea6df19fab413ff8",
+    "git_branch": "ideahci-2027",
+    "git_dirty": false,
+    "python_version": "3.9.6",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "library_versions": {
+      "numpy": "2.0.2",
+      "matplotlib": "3.9.4"
+    },
+    "timestamp_utc": "2026-12-04T10:30:52+00:00"
+  },
+  "results": {
+    "smart_start": {
+      "label": "smart_start",
+      "N_MATCH": 20000,
+      "base_seed": 20260801,
+      "factions": [
+        "SATWIKA",
+        "RAJASIKA",
+        "TAMASIKA"
+      ],
+      "payoff_matrix": {
+        "SATWIKA_vs_SATWIKA": {
+          "wins": 10004,
+          "n": 20000,
+          "win_rate": 0.5002,
+          "wilson_ci_95": {
+            "lower": 0.49327110841595,
+            "upper": 0.5071288147696276
+          }
+        },
+        "SATWIKA_vs_RAJASIKA": {
+          "wins": 19940,
+          "n": 20000,
+          "win_rate": 0.997,
+          "wilson_ci_95": {
+            "lower": 0.9961406935607934,
+            "upper": 0.9976684225994387
+          }
+        },
+        "SATWIKA_vs_TAMASIKA": {
+          "wins": 17461,
+          "n": 20000,
+          "win_rate": 0.87305,
+          "wilson_ci_95": {
+            "lower": 0.8683643390263722,
+            "upper": 0.8775923828721681
+          }
+        },
+        "RAJASIKA_vs_SATWIKA": {
+          "wins": 51,
+          "n": 20000,
+          "win_rate": 0.00255,
+          "wilson_ci_95": {
+            "lower": 0.001940142702847712,
+            "upper": 0.0033509139693707803
+          }
+        },
+        "RAJASIKA_vs_RAJASIKA": {
+          "wins": 9991,
+          "n": 20000,
+          "win_rate": 0.49955,
+          "wilson_ci_95": {
+            "lower": 0.492621235490832,
+            "upper": 0.5064789373416184
+          }
+        },
+        "RAJASIKA_vs_TAMASIKA": {
+          "wins": 8715,
+          "n": 20000,
+          "win_rate": 0.43575,
+          "wilson_ci_95": {
+            "lower": 0.4288909171085606,
+            "upper": 0.44263375952464895
+          }
+        },
+        "TAMASIKA_vs_SATWIKA": {
+          "wins": 2541,
+          "n": 20000,
+          "win_rate": 0.12705,
+          "wilson_ci_95": {
+            "lower": 0.1225060460535769,
+            "upper": 0.1317371936406715
+          }
+        },
+        "TAMASIKA_vs_RAJASIKA": {
+          "wins": 11315,
+          "n": 20000,
+          "win_rate": 0.56575,
+          "wilson_ci_95": {
+            "lower": 0.5588686772771203,
+            "upper": 0.5726060699815019
+          }
+        },
+        "TAMASIKA_vs_TAMASIKA": {
+          "wins": 9985,
+          "n": 20000,
+          "win_rate": 0.49925,
+          "wilson_ci_95": {
+            "lower": 0.49232129808946934,
+            "upper": 0.5061789899646149
+          }
+        }
+      },
+      "max_mirror_deviation_pp": 0.07499999999999729,
+      "marginal_win_rates": {
+        "SATWIKA": 0.935025,
+        "RAJASIKA": 0.21915,
+        "TAMASIKA": 0.3464
+      },
+      "nash_averaging": {
+        "mixture": {
+          "SATWIKA": 1.0,
+          "RAJASIKA": 0.0,
+          "TAMASIKA": 0.0
+        },
+        "rating": {
+          "SATWIKA": 0.0,
+          "RAJASIKA": -0.497225,
+          "TAMASIKA": -0.373
+        },
+        "support": [
+          "SATWIKA"
+        ],
+        "entropy": -0.0
+      },
+      "elo_ratings": {
+        "SATWIKA": 1782.700451455672,
+        "RAJASIKA": 1393.088198169807,
+        "TAMASIKA": 1324.2113503744924
+      },
+      "bradley_terry_ratings": {
+        "RAJASIKA": 0.04726268829140079,
+        "SATWIKA": 0.8777738256886356,
+        "TAMASIKA": 0.07496348601996361
+      },
+      "faction_identity_index": {
+        "mean_pairwise_jsd_bits": 0.0050009711618039425,
+        "pairwise_jsd_bits": {
+          "SATWIKA_vs_RAJASIKA": 0.007501456742705914,
+          "SATWIKA_vs_TAMASIKA": 0.007501456742705914,
+          "RAJASIKA_vs_TAMASIKA": 0.0
+        },
+        "per_faction_attack_rank_entropy": {
+          "SATWIKA": 0.1118895148894374,
+          "RAJASIKA": 0.0,
+          "TAMASIKA": 0.0
+        },
+        "rank_counts": {
+          "SATWIKA": {
+            "0": 2693088,
+            "1": 40795
+          },
+          "RAJASIKA": {
+            "0": 1006581
+          },
+          "TAMASIKA": {
+            "0": 904734
+          }
+        }
+      },
+      "balance_objective": {
+        "total": 1.1599154926404787,
+        "marginal_parity_deviation": 0.29171643312499995,
+        "pairwise_deviation": 0.7811746325000001,
+        "identity_penalty": 0.08702442701547883,
+        "weights": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "restricted_play_satwika_heal_vs_tamasika": {
+        "n": 20000,
+        "baseline_win_rate": 0.87525,
+        "restricted_win_rate": 0.52105,
+        "depth": 0.35419999999999996,
+        "depth_ci_95": [
+          0.3475714696428875,
+          0.36082853035711254
+        ],
+        "paired_correlation": 0.39377562432985547
+      }
+    },
+    "ga_balanced": {
+      "label": "ga_balanced",
+      "N_MATCH": 20000,
+      "base_seed": 120260801,
+      "factions": [
+        "SATWIKA",
+        "RAJASIKA",
+        "TAMASIKA"
+      ],
+      "payoff_matrix": {
+        "SATWIKA_vs_SATWIKA": {
+          "wins": 9940,
+          "n": 20000,
+          "win_rate": 0.497,
+          "wilson_ci_95": {
+            "lower": 0.49007184707366624,
+            "upper": 0.5039293051426704
+          }
+        },
+        "SATWIKA_vs_RAJASIKA": {
+          "wins": 11904,
+          "n": 20000,
+          "win_rate": 0.5952,
+          "wilson_ci_95": {
+            "lower": 0.5883795921914393,
+            "upper": 0.6019838441434783
+          }
+        },
+        "SATWIKA_vs_TAMASIKA": {
+          "wins": 15532,
+          "n": 20000,
+          "win_rate": 0.7766,
+          "wilson_ci_95": {
+            "lower": 0.7707745674010191,
+            "upper": 0.7823191982527438
+          }
+        },
+        "RAJASIKA_vs_SATWIKA": {
+          "wins": 8137,
+          "n": 20000,
+          "win_rate": 0.40685,
+          "wilson_ci_95": {
+            "lower": 0.40006031502010236,
+            "upper": 0.4136754612971499
+          }
+        },
+        "RAJASIKA_vs_RAJASIKA": {
+          "wins": 10062,
+          "n": 20000,
+          "win_rate": 0.5031,
+          "wilson_ci_95": {
+            "lower": 0.49617068410545956,
+            "upper": 0.5100281252709927
+          }
+        },
+        "RAJASIKA_vs_TAMASIKA": {
+          "wins": 10051,
+          "n": 20000,
+          "win_rate": 0.50255,
+          "wilson_ci_95": {
+            "lower": 0.4956207466700404,
+            "upper": 0.5094782739460735
+          }
+        },
+        "TAMASIKA_vs_SATWIKA": {
+          "wins": 4257,
+          "n": 20000,
+          "win_rate": 0.21285,
+          "wilson_ci_95": {
+            "lower": 0.20723260419260311,
+            "upper": 0.21857768211441778
+          }
+        },
+        "TAMASIKA_vs_RAJASIKA": {
+          "wins": 10009,
+          "n": 20000,
+          "win_rate": 0.50045,
+          "wilson_ci_95": {
+            "lower": 0.4935210626583814,
+            "upper": 0.5073787645091679
+          }
+        },
+        "TAMASIKA_vs_TAMASIKA": {
+          "wins": 9904,
+          "n": 20000,
+          "win_rate": 0.4952,
+          "wilson_ci_95": {
+            "lower": 0.4882723872696487,
+            "upper": 0.5021294562764899
+          }
+        }
+      },
+      "max_mirror_deviation_pp": 0.48000000000000265,
+      "marginal_win_rates": {
+        "SATWIKA": 0.6859,
+        "RAJASIKA": 0.4547,
+        "TAMASIKA": 0.35664999999999997
+      },
+      "nash_averaging": {
+        "mixture": {
+          "SATWIKA": 1.0,
+          "RAJASIKA": 0.0,
+          "TAMASIKA": 0.0
+        },
+        "rating": {
+          "SATWIKA": 0.0,
+          "RAJASIKA": -0.09417499999999998,
+          "TAMASIKA": -0.281875
+        },
+        "support": [
+          "SATWIKA"
+        ],
+        "entropy": -0.0
+      },
+      "elo_ratings": {
+        "SATWIKA": 1674.8670438479458,
+        "RAJASIKA": 1385.280041134578,
+        "TAMASIKA": 1439.8529150174763
+      },
+      "bradley_terry_ratings": {
+        "RAJASIKA": 0.2701116351141521,
+        "SATWIKA": 0.5230411734996844,
+        "TAMASIKA": 0.20684719138616348
+      },
+      "faction_identity_index": {
+        "mean_pairwise_jsd_bits": 0.008807046913290496,
+        "pairwise_jsd_bits": {
+          "SATWIKA_vs_RAJASIKA": 0.013210570369935743,
+          "SATWIKA_vs_TAMASIKA": 0.013210570369935743,
+          "RAJASIKA_vs_TAMASIKA": 0.0
+        },
+        "per_faction_attack_rank_entropy": {
+          "SATWIKA": 0.17480926412878428,
+          "RAJASIKA": 0.0,
+          "TAMASIKA": 0.0
+        },
+        "rank_counts": {
+          "SATWIKA": {
+            "0": 1832207,
+            "1": 49239
+          },
+          "RAJASIKA": {
+            "0": 819679
+          },
+          "TAMASIKA": {
+            "0": 1044583
+          }
+        }
+      },
+      "balance_objective": {
+        "total": 0.3186628084273586,
+        "marginal_parity_deviation": 0.057160122499999994,
+        "pairwise_deviation": 0.17670935,
+        "identity_penalty": 0.0847933359273586,
+        "weights": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "restricted_play_satwika_heal_vs_tamasika": {
+        "n": 20000,
+        "baseline_win_rate": 0.7825,
+        "restricted_win_rate": 0.4851,
+        "depth": 0.2974,
+        "depth_ci_95": [
+          0.2910646807374031,
+          0.3037353192625969
+        ],
+        "paired_correlation": 0.5117309082927675
+      }
+    }
+  },
+  "comparison_vs_ijai_engine": {
+    "old_artifact": "results/exp03_balance_matrix.json",
+    "old_artifact_last_commit": "b430e979cc71b3391d6ead154913696674761412",
+    "old_engine_tag": "ijai-engine-v1",
+    "note": "Cells involving Satwika come from different RNG streams on different engines; their difference_pp is descriptive only. Cells without Satwika are expected to be identical (identical_to_ijai_engine). restricted_play_heal_depth is the paired (CRN) evidence within each engine.",
+    "by_parameter_set": {
+      "smart_start": {
+        "payoff_matrix": {
+          "SATWIKA_vs_SATWIKA": {
+            "ijai_engine": {
+              "wins": 10080,
+              "n": 20000,
+              "win_rate": 0.504,
+              "wilson_ci_95": {
+                "lower": 0.49707059980902174,
+                "upper": 0.5109278639025294
+              }
+            },
+            "revised_engine": {
+              "wins": 10004,
+              "n": 20000,
+              "win_rate": 0.5002,
+              "wilson_ci_95": {
+                "lower": 0.49327110841595,
+                "upper": 0.5071288147696276
+              }
+            },
+            "difference_pp": -0.38000000000000256,
+            "identical_to_ijai_engine": false
+          },
+          "SATWIKA_vs_RAJASIKA": {
+            "ijai_engine": {
+              "wins": 19367,
+              "n": 20000,
+              "win_rate": 0.96835,
+              "wilson_ci_95": {
+                "lower": 0.965832373039425,
+                "upper": 0.9706877467868219
+              }
+            },
+            "revised_engine": {
+              "wins": 19940,
+              "n": 20000,
+              "win_rate": 0.997,
+              "wilson_ci_95": {
+                "lower": 0.9961406935607934,
+                "upper": 0.9976684225994387
+              }
+            },
+            "difference_pp": 2.8649999999999953,
+            "identical_to_ijai_engine": false
+          },
+          "SATWIKA_vs_TAMASIKA": {
+            "ijai_engine": {
+              "wins": 10291,
+              "n": 20000,
+              "win_rate": 0.51455,
+              "wilson_ci_95": {
+                "lower": 0.5076212859133771,
+                "upper": 0.5214731258373901
+              }
+            },
+            "revised_engine": {
+              "wins": 17461,
+              "n": 20000,
+              "win_rate": 0.87305,
+              "wilson_ci_95": {
+                "lower": 0.8683643390263722,
+                "upper": 0.8775923828721681
+              }
+            },
+            "difference_pp": 35.85,
+            "identical_to_ijai_engine": false
+          },
+          "RAJASIKA_vs_SATWIKA": {
+            "ijai_engine": {
+              "wins": 594,
+              "n": 20000,
+              "win_rate": 0.0297,
+              "wilson_ci_95": {
+                "lower": 0.027436119471638133,
+                "upper": 0.032144509642733875
+              }
+            },
+            "revised_engine": {
+              "wins": 51,
+              "n": 20000,
+              "win_rate": 0.00255,
+              "wilson_ci_95": {
+                "lower": 0.001940142702847712,
+                "upper": 0.0033509139693707803
+              }
+            },
+            "difference_pp": -2.715,
+            "identical_to_ijai_engine": false
+          },
+          "RAJASIKA_vs_RAJASIKA": {
+            "ijai_engine": {
+              "wins": 9991,
+              "n": 20000,
+              "win_rate": 0.49955,
+              "wilson_ci_95": {
+                "lower": 0.492621235490832,
+                "upper": 0.5064789373416184
+              }
+            },
+            "revised_engine": {
+              "wins": 9991,
+              "n": 20000,
+              "win_rate": 0.49955,
+              "wilson_ci_95": {
+                "lower": 0.492621235490832,
+                "upper": 0.5064789373416184
+              }
+            },
+            "difference_pp": 0.0,
+            "identical_to_ijai_engine": true
+          },
+          "RAJASIKA_vs_TAMASIKA": {
+            "ijai_engine": {
+              "wins": 8715,
+              "n": 20000,
+              "win_rate": 0.43575,
+              "wilson_ci_95": {
+                "lower": 0.4288909171085606,
+                "upper": 0.44263375952464895
+              }
+            },
+            "revised_engine": {
+              "wins": 8715,
+              "n": 20000,
+              "win_rate": 0.43575,
+              "wilson_ci_95": {
+                "lower": 0.4288909171085606,
+                "upper": 0.44263375952464895
+              }
+            },
+            "difference_pp": 0.0,
+            "identical_to_ijai_engine": true
+          },
+          "TAMASIKA_vs_SATWIKA": {
+            "ijai_engine": {
+              "wins": 9677,
+              "n": 20000,
+              "win_rate": 0.48385,
+              "wilson_ci_95": {
+                "lower": 0.4769278623019215,
+                "upper": 0.49077834046269064
+              }
+            },
+            "revised_engine": {
+              "wins": 2541,
+              "n": 20000,
+              "win_rate": 0.12705,
+              "wilson_ci_95": {
+                "lower": 0.1225060460535769,
+                "upper": 0.1317371936406715
+              }
+            },
+            "difference_pp": -35.68,
+            "identical_to_ijai_engine": false
+          },
+          "TAMASIKA_vs_RAJASIKA": {
+            "ijai_engine": {
+              "wins": 11315,
+              "n": 20000,
+              "win_rate": 0.56575,
+              "wilson_ci_95": {
+                "lower": 0.5588686772771203,
+                "upper": 0.5726060699815019
+              }
+            },
+            "revised_engine": {
+              "wins": 11315,
+              "n": 20000,
+              "win_rate": 0.56575,
+              "wilson_ci_95": {
+                "lower": 0.5588686772771203,
+                "upper": 0.5726060699815019
+              }
+            },
+            "difference_pp": 0.0,
+            "identical_to_ijai_engine": true
+          },
+          "TAMASIKA_vs_TAMASIKA": {
+            "ijai_engine": {
+              "wins": 9985,
+              "n": 20000,
+              "win_rate": 0.49925,
+              "wilson_ci_95": {
+                "lower": 0.49232129808946934,
+                "upper": 0.5061789899646149
+              }
+            },
+            "revised_engine": {
+              "wins": 9985,
+              "n": 20000,
+              "win_rate": 0.49925,
+              "wilson_ci_95": {
+                "lower": 0.49232129808946934,
+                "upper": 0.5061789899646149
+              }
+            },
+            "difference_pp": 0.0,
+            "identical_to_ijai_engine": true
+          }
+        },
+        "marginal_win_rates": {
+          "ijai_engine": {
+            "SATWIKA": 0.7414499999999999,
+            "RAJASIKA": 0.23272500000000002,
+            "TAMASIKA": 0.5247999999999999
+          },
+          "revised_engine": {
+            "SATWIKA": 0.935025,
+            "RAJASIKA": 0.21915,
+            "TAMASIKA": 0.3464
+          }
+        },
+        "restricted_play_heal_depth": {
+          "ijai_engine": {
+            "depth": 0.0,
+            "depth_ci_95": [
+              -0.0,
+              -0.0
+            ]
+          },
+          "revised_engine": {
+            "depth": 0.35419999999999996,
+            "depth_ci_95": [
+              0.3475714696428875,
+              0.36082853035711254
+            ]
+          }
+        }
+      },
+      "ga_balanced": {
+        "payoff_matrix": {
+          "SATWIKA_vs_SATWIKA": {
+            "ijai_engine": {
+              "wins": 9988,
+              "n": 20000,
+              "win_rate": 0.4994,
+              "wilson_ci_95": {
+                "lower": 0.49247126647841144,
+                "upper": 0.5063289639648559
+              }
+            },
+            "revised_engine": {
+              "wins": 9940,
+              "n": 20000,
+              "win_rate": 0.497,
+              "wilson_ci_95": {
+                "lower": 0.49007184707366624,
+                "upper": 0.5039293051426704
+              }
+            },
+            "difference_pp": -0.24000000000000132,
+            "identical_to_ijai_engine": false
+          },
+          "SATWIKA_vs_RAJASIKA": {
+            "ijai_engine": {
+              "wins": 10770,
+              "n": 20000,
+              "win_rate": 0.5385,
+              "wilson_ci_95": {
+                "lower": 0.5315843200482857,
+                "upper": 0.5454008931753942
+              }
+            },
+            "revised_engine": {
+              "wins": 11904,
+              "n": 20000,
+              "win_rate": 0.5952,
+              "wilson_ci_95": {
+                "lower": 0.5883795921914393,
+                "upper": 0.6019838441434783
+              }
+            },
+            "difference_pp": 5.669999999999997,
+            "identical_to_ijai_engine": false
+          },
+          "SATWIKA_vs_TAMASIKA": {
+            "ijai_engine": {
+              "wins": 9457,
+              "n": 20000,
+              "win_rate": 0.47285,
+              "wilson_ci_95": {
+                "lower": 0.46593658045203845,
+                "upper": 0.47977384710580806
+              }
+            },
+            "revised_engine": {
+              "wins": 15532,
+              "n": 20000,
+              "win_rate": 0.7766,
+              "wilson_ci_95": {
+                "lower": 0.7707745674010191,
+                "upper": 0.7823191982527438
+              }
+            },
+            "difference_pp": 30.374999999999996,
+            "identical_to_ijai_engine": false
+          },
+          "RAJASIKA_vs_SATWIKA": {
+            "ijai_engine": {
+              "wins": 9290,
+              "n": 20000,
+              "win_rate": 0.4645,
+              "wilson_ci_95": {
+                "lower": 0.4575954464274215,
+                "upper": 0.4714181881325619
+              }
+            },
+            "revised_engine": {
+              "wins": 8137,
+              "n": 20000,
+              "win_rate": 0.40685,
+              "wilson_ci_95": {
+                "lower": 0.40006031502010236,
+                "upper": 0.4136754612971499
+              }
+            },
+            "difference_pp": -5.765000000000003,
+            "identical_to_ijai_engine": false
+          },
+          "RAJASIKA_vs_RAJASIKA": {
+            "ijai_engine": {
+              "wins": 10062,
+              "n": 20000,
+              "win_rate": 0.5031,
+              "wilson_ci_95": {
+                "lower": 0.49617068410545956,
+                "upper": 0.5100281252709927
+              }
+            },
+            "revised_engine": {
+              "wins": 10062,
+              "n": 20000,
+              "win_rate": 0.5031,
+              "wilson_ci_95": {
+                "lower": 0.49617068410545956,
+                "upper": 0.5100281252709927
+              }
+            },
+            "difference_pp": 0.0,
+            "identical_to_ijai_engine": true
+          },
+          "RAJASIKA_vs_TAMASIKA": {
+            "ijai_engine": {
+              "wins": 10051,
+              "n": 20000,
+              "win_rate": 0.50255,
+              "wilson_ci_95": {
+                "lower": 0.4956207466700404,
+                "upper": 0.5094782739460735
+              }
+            },
+            "revised_engine": {
+              "wins": 10051,
+              "n": 20000,
+              "win_rate": 0.50255,
+              "wilson_ci_95": {
+                "lower": 0.4956207466700404,
+                "upper": 0.5094782739460735
+              }
+            },
+            "difference_pp": 0.0,
+            "identical_to_ijai_engine": true
+          },
+          "TAMASIKA_vs_SATWIKA": {
+            "ijai_engine": {
+              "wins": 10467,
+              "n": 20000,
+              "win_rate": 0.52335,
+              "wilson_ci_95": {
+                "lower": 0.5164242204323818,
+                "upper": 0.5302668114837982
+              }
+            },
+            "revised_engine": {
+              "wins": 4257,
+              "n": 20000,
+              "win_rate": 0.21285,
+              "wilson_ci_95": {
+                "lower": 0.20723260419260311,
+                "upper": 0.21857768211441778
+              }
+            },
+            "difference_pp": -31.05,
+            "identical_to_ijai_engine": false
+          },
+          "TAMASIKA_vs_RAJASIKA": {
+            "ijai_engine": {
+              "wins": 10009,
+              "n": 20000,
+              "win_rate": 0.50045,
+              "wilson_ci_95": {
+                "lower": 0.4935210626583814,
+                "upper": 0.5073787645091679
+              }
+            },
+            "revised_engine": {
+              "wins": 10009,
+              "n": 20000,
+              "win_rate": 0.50045,
+              "wilson_ci_95": {
+                "lower": 0.4935210626583814,
+                "upper": 0.5073787645091679
+              }
+            },
+            "difference_pp": 0.0,
+            "identical_to_ijai_engine": true
+          },
+          "TAMASIKA_vs_TAMASIKA": {
+            "ijai_engine": {
+              "wins": 9904,
+              "n": 20000,
+              "win_rate": 0.4952,
+              "wilson_ci_95": {
+                "lower": 0.4882723872696487,
+                "upper": 0.5021294562764899
+              }
+            },
+            "revised_engine": {
+              "wins": 9904,
+              "n": 20000,
+              "win_rate": 0.4952,
+              "wilson_ci_95": {
+                "lower": 0.4882723872696487,
+                "upper": 0.5021294562764899
+              }
+            },
+            "difference_pp": 0.0,
+            "identical_to_ijai_engine": true
+          }
+        },
+        "marginal_win_rates": {
+          "ijai_engine": {
+            "SATWIKA": 0.505675,
+            "RAJASIKA": 0.48352500000000004,
+            "TAMASIKA": 0.5119
+          },
+          "revised_engine": {
+            "SATWIKA": 0.6859,
+            "RAJASIKA": 0.4547,
+            "TAMASIKA": 0.35664999999999997
+          }
+        },
+        "restricted_play_heal_depth": {
+          "ijai_engine": {
+            "depth": 0.0,
+            "depth_ci_95": [
+              -0.0,
+              -0.0
+            ]
+          },
+          "revised_engine": {
+            "depth": 0.2974,
+            "depth_ci_95": [
+              0.2910646807374031,
+              0.3037353192625969
+            ]
+          }
+        }
+      }
+    }
+  }
+}
