@@ -182,10 +182,34 @@ Within a single `attack()` call, in this order:
    | `effect` string | Behavior |
    |---|---|
    | `mill_enemy_deck` | Move `value` cards from **opponent's** deck to their discard pile. |
-   | `heal_bench_card` | **Mathematically a no-op as of this review.** Picks a **random** (`random.choice`, not filtered for "damaged") bench card and heals `min(value, target.hp - target.current_hp)`. Nothing else in `models.py` ever reduces a bench character's `current_hp` (damage only ever applies to `active_character` — see 2, and confirmed by grep: the only writes to a bench member's `.current_hp` are its initialization at full HP and this heal itself). So `target.hp - target.current_hp` is always 0, `heal_amount` is always `min(value, 0) = 0`, regardless of `value`. Verified empirically in `experiments/exp03_balance_matrix.py`'s restricted-play run: banning this effect changes zero games out of 20,000 paired comparisons (depth = 0.00pp exactly, paired_correlation = 1.000 — not sampling noise, a deterministic tie). Satwika's flagship heal mechanic (`stw_yudhistira_heal` parameter) currently does nothing in play; any GA/PSO run tuning that parameter is tuning a dead variable. |
+   | `heal_active_card` | **Since 2026-12-04 (branch `ideahci-2027`).** Heals the **attacker's own** active character by `min(value, hp - current_hp)`, i.e. capped at its max HP. No random draw. See "Revisi 2026-12-04" below. |
+   | `heal_bench_card` *(removed 2026-12-04; behavior up to tag `ijai-engine-v1`)* | **Mathematically a no-op as of this review.** Picks a **random** (`random.choice`, not filtered for "damaged") bench card and heals `min(value, target.hp - target.current_hp)`. Nothing else in `models.py` ever reduces a bench character's `current_hp` (damage only ever applies to `active_character` — see 2, and confirmed by grep: the only writes to a bench member's `.current_hp` are its initialization at full HP and this heal itself). So `target.hp - target.current_hp` is always 0, `heal_amount` is always `min(value, 0) = 0`, regardless of `value`. Verified empirically in `experiments/exp03_balance_matrix.py`'s restricted-play run: banning this effect changes zero games out of 20,000 paired comparisons (depth = 0.00pp exactly, paired_correlation = 1.000 — not sampling noise, a deterministic tie). Satwika's flagship heal mechanic (`stw_yudhistira_heal` parameter) currently does nothing in play; any GA/PSO run tuning that parameter is tuning a dead variable. |
    | `recoil_damage` | Subtract flat `value` HP from the **attacker's own** active character. Can trigger the suicide case (3.3). |
    | anything else (`None`, `"lifesteal"`, ...) | **No-op.** `trigger_attack_effect` only recognizes the three effects above; any other string (e.g. `"lifesteal"`, defined on `card_repository.py`'s Gatotkaca but that card isn't in any playable deck — see 1.4) silently does nothing. |
 6. Check for knockout / suicide (3).
+
+#### Revisi 2026-12-04 — efek heal Sabda Rahayu
+
+- **Keputusan manusia** (2026-12-04, CLAUDE.md Aturan 5.4), dibuat untuk paper
+  IDEA HCI 2027 (`docs/FASE_IDEAHCI_0_SPEC.md`).
+- **Aturan lama** (`heal_bench_card`, berlaku sampai tag `ijai-engine-v1`):
+  menyembuhkan satu kartu bench yang dipilih acak. Karena kartu bench tidak pernah
+  menerima damage, efek ini selalu bernilai 0 (lihat baris tabel di atas).
+- **Aturan baru** (`heal_active_card`, branch `ideahci-2027`): menyembuhkan kartu
+  **aktif milik penyerang** sebesar `min(value, hp - current_hp)`, tidak melebihi HP
+  maksimum. Urutan resolusi dalam `attack()` tidak berubah (efek tetap di langkah 5,
+  setelah damage ke lawan, sebelum cek knockout).
+- **Alasan:** mekanik khas faksi Satwika dan parameter `stw_yudhistira_heal` (salah
+  satu dari 25 dimensi `BOUNDS`) sebelumnya tidak berpengaruh sama sekali.
+- **Konsekuensi:** pemilihan target acak (`random.choice`) dihapus, sehingga urutan
+  konsumsi RNG berubah. **Semua hasil simulasi di branch ini berbeda dari hasil
+  IJ-AI walaupun seed sama.** Hasil IJ-AI tetap direproduksi dari tag `ijai-engine-v1`.
+- Nama efek diganti di: `src/domain/models.py`, `src/simulator/fitness.py`,
+  `src/domain/card_repository.py`, `data/satwika.json`, `data_scifi/terran.json`,
+  `experiments/exp03_balance_matrix.py`, `experiments/genetic_balance.py`.
+- Penyebutan `heal_bench_card` di bagian lain dokumen ini (mis. 6 dan daftar
+  keterbatasan) menggambarkan engine sebelum revisi ini.
+- **Dashboard TypeScript belum diubah** dan masih memakai aturan heal lama (lihat 4.4).
 
 ### 4.4 Known Python engine <-> TypeScript dashboard divergence
 
@@ -203,6 +227,9 @@ As of this review it diverges in ways beyond naming:
   other.
 - `runBatchSimulation` in the TS file adds a +/-10% damage variance the
   Python engine does not have.
+- Sejak 2026-12-04 (branch `ideahci-2027`), engine Python memakai `heal_active_card`
+  (heal kartu aktif), sedangkan dashboard masih memakai `heal_bench_card` dengan
+  aturan lama. Lihat "Revisi 2026-12-04" di 4.3.
 
 None of this was in scope to reconcile in this pass (Phase 1 targets the
 Python research simulator specifically); it's recorded here so a future

@@ -65,7 +65,7 @@ def evaluate_chromosome(params, num_runs=100):
                         "name": "Sabda Rahayu",
                         "prana_cost": {"Satwika": int(params["stw_yudhistira_cost_satwika"]), "Universal": int(params["stw_yudhistira_cost_univ"])},
                         "base_damage": int(params["stw_yudhistira_dmg"]),
-                        "effect": "heal_bench_card",
+                        "effect": "heal_active_card",
                         "value": int(params["stw_yudhistira_heal"])
                     }
                 ]

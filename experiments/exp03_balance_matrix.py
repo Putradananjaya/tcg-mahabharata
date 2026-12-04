@@ -152,7 +152,7 @@ def run_pipeline(params: dict, label: str, seed_offset: int) -> dict:
     satwika_no_heal = copy.deepcopy(satwika)
     for card in satwika_no_heal["cards"]:
         for atk in card["attacks"]:
-            if atk.get("effect") == "heal_bench_card":
+            if atk.get("effect") == "heal_active_card":
                 atk["effect"] = None
 
     def baseline_run(seed):
@@ -163,7 +163,7 @@ def run_pipeline(params: dict, label: str, seed_offset: int) -> dict:
         seed_everything(seed)
         return 1 if run_simulation(satwika_no_heal, tamasika, "SATWIKA", "TAMASIKA") == "SATWIKA" else 0
 
-    print(f"\nRestricted play: Satwika's heal_bench_card banned, vs Tamasika, N={N_MATCH} paired games...")
+    print(f"\nRestricted play: Satwika's heal_active_card banned, vs Tamasika, N={N_MATCH} paired games...")
     sys.stdout = io.StringIO()
     try:
         depth = restricted_play_depth(baseline_run, restricted_run, N_MATCH, base_seed=BASE_SEED + seed_offset + 10**7)

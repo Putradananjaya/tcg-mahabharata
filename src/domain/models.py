@@ -125,10 +125,15 @@ class Player:
                 if len(opponent.deck) > 0:
                     milled_card = opponent.deck.pop(0)
                     opponent.discard_pile.append(milled_card)
-        elif effect_name == "heal_bench_card":
-            if len(self.bench) > 0:
-                target = random.choice(self.bench) 
-                heal_amount = min(value, target.hp - target.current_hp)
+        elif effect_name == "heal_active_card":
+            # Revised 2026-12-04 (human decision, CLAUDE.md Aturan 5.4; see
+            # rules_spec.md 4.3 "Revisi 2026-12-04"). Heals the attacker's OWN
+            # active character, capped at its max HP. The former effect healed
+            # a random bench card, which was a mathematical no-op because bench
+            # characters are never damaged in this engine.
+            target = self.active_character
+            if target is not None:
+                heal_amount = max(0, min(value, target.hp - target.current_hp))
                 target.current_hp += heal_amount
         elif effect_name == "recoil_damage":
             self.active_character.current_hp -= value

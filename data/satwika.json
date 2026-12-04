@@ -19,7 +19,7 @@
                         "Universal": 1
                     },
                     "base_damage": 32,
-                    "effect": "heal_bench_card",
+                    "effect": "heal_active_card",
                     "value": 25
                 }
             ]

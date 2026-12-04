@@ -32,8 +32,9 @@ class QLearningAgent:
 
     # Equation 1 (observation vector, not full state -- see rules_spec.md section 6:
     # the engine is a POMDP because neither agent can see the opponent's hand
-    # contents, deck order, or the private RNG draws used to resolve effects like
-    # heal_bench_card's target selection). Fields, in order:
+    # contents, deck order, or the private RNG draws the engine uses internally;
+    # the heal effect's former random bench-target draw was removed 2026-12-04,
+    # see rules_spec.md 4.3). Fields, in order:
     #   0 hp_bucket            own active character's HP bucket (0/1/2)
     #   1 prana_bucket         own total prana, P_faction^(i)   (0/1)
     #   2 opp_prana_bucket     opponent total prana, P_faction^(3-i) (0/1)

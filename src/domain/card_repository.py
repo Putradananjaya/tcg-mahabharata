@@ -84,7 +84,7 @@ class CardRepository:
                         "name": "Wujud Vishvarupa",
                         "prana_cost": {"Satwika": 1},
                         "base_damage": 20,
-                        "effect": "heal_bench_card",
+                        "effect": "heal_active_card",
                         "value": 40
                     }
                 ]
