@@ -37,7 +37,7 @@
 >    **penyimpangan dari Aturan 7** (Python 3.11+) yang disengaja demi konsistensi antarfase,
 >    dan versinya tercatat di provenance setiap artifact.
 
-## Status: DISETUJUI (2026-12-05), sedang berjalan
+## Status: SELESAI (2026-12-06)
 
 | Langkah | Status | Bukti |
 |---|---|---|
@@ -45,8 +45,15 @@
 | 2. Pembanding | selesai | `src/optim/ideahci_baselines.py`; 32 test di `tests/test_ideahci_baselines.py` |
 | 3. Runner pembanding | selesai | `experiments/ideahci/exp_phase2_baselines.py`, `configs/ideahci/exp_phase2_baselines.yaml`; protokol bersama di `src/infrastructure/ideahci_phase2.py` (4 test); artifact `results/ideahci/phase2_baselines.json` (commit `6805467`, kode `b61c5eb` untuk semua unit, tanpa perubahan yang belum di-commit, 3,3 jam) |
 | 4. Runner LLM | selesai | `experiments/ideahci/exp_phase2_llm.py`, `configs/ideahci/exp_phase2_llm.yaml`; artifact `results/ideahci/phase2_llm.json` (commit `1b637b9`, 31 sesi dengan kode `6bd9ae2` dan model digest `d63f830f28d5`, tanpa perubahan yang belum di-commit) |
-| 5. Analisis | kode siap, run di Mac belum | `experiments/ideahci/analyze_phase2.py`, `configs/ideahci/analyze_phase2.yaml`; aturan per run di `src/metrics/phase2_scoring.py` (8 test) |
-| 6. Dokumentasi | sebagian | baris `planned` di `CLAIMS_LEDGER.md` (bagian Fase IDEAHCI-2) |
+| 5. Analisis | selesai | `experiments/ideahci/analyze_phase2.py`, `configs/ideahci/analyze_phase2.yaml`; aturan per run di `src/metrics/phase2_scoring.py` (8 test); artifact `results/ideahci/phase2_analysis.json` dan gambar `figures/ideahci/phase2_*` (commit `545c614`, Python 3.9.6, tanpa perubahan yang belum di-commit) |
+| 6. Dokumentasi | selesai | baris Fase IDEAHCI-2 di `CLAIMS_LEDGER.md` ditulis ulang dengan angka persis dari artifact analisis (2026-12-06); tabel ini |
+
+**Hasil (ringkas; angka lengkap di `CLAIMS_LEDGER.md`):** kedua hipotesis utama **tidak didukung**.
+H1: `sim_lore` tidak lebih baik dari `sim` (selisih rata-rata +10,14 poin, arah berlawanan, Holm p = 0,168).
+H2: `sim_lore` tidak lebih baik dari random local search @10 (+4,18 poin, Holm p = 0,492).
+Temuan sekunder yang signifikan: `sim` lebih baik dari `none` (umpan balik simulasi membantu), dan
+ketiga pembanding dengan 100 evaluasi lebih baik dari `sim_lore`. Hasil ini dilaporkan apa adanya
+(Aturan 1). Arah paper setelah hasil ini adalah keputusan manusia (Aturan 5).
 
 ---
 

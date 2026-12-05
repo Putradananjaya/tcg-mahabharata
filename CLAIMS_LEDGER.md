@@ -389,26 +389,35 @@ marginal and pairwise parity reported separately).
 
 ## Paper IDEA HCI 2027 — Fase IDEAHCI-2 (experiments, pre-registered)
 
-Planned rows for docs/FASE_IDEAHCI_2_SPEC.md, added before any Fase 2 run.
-Each row is phrased as the question, not the answer: when the analysis artifact
-exists, the row is rewritten with the exact numbers and set to `verified`, or
-set to `retracted`, whichever way the result goes (spec 5, step 6).
+Rows planned in docs/FASE_IDEAHCI_2_SPEC.md before any Fase 2 run (commit of
+step 1), rewritten on 2026-12-06 with the exact numbers of
+`results/ideahci/phase2_analysis.json` (commit `545c614`, made on the Mac with
+Python 3.9.6 from `phase2_baselines.json` @ `6805467` and `phase2_llm.json` @
+`1b637b9`). Every number below is copied from that artifact; values are
+rounded to 2 decimals (4 for p-values) and nothing else.
 
 Common to every row: 10 seeds, run seed 21,000,000 + i x 1,000,000 (i = 0..9),
-paired by seed across arms; primary metric = largest deviation from 50% over
-the 6 cross-faction cells of the selected design at final validation
-(n=20,000/cell), with the "no improvement" rule (spec decision 5); per-arm
-mean +/- 95% t-interval; paired comparisons by exact Wilcoxon signed-rank,
-rank-biserial r and the mean paired difference with a 95% t-interval
-(src/metrics/inference.py); Holm within the primary family (H1, H2) and
-separately within the secondary family.
+paired by seed across arms (start evaluation identical in all 6 arms for 10/10
+seeds); primary metric = largest deviation from 50% over the 6 cross-faction
+cells of the selected design at final validation (n=20,000/cell), in pp,
+lower is better, with the "no improvement" rule (spec decision 5); per-arm
+mean [95% t-interval]; paired comparisons on d = arm_a - arm_b by exact
+Wilcoxon signed-rank, rank-biserial r and the mean paired difference
+[95% t-interval]; Holm within the primary family (H1, H2) and separately
+within the secondary family; alpha 0.05.
+
+Rounding note: the `sim_lore` mean is exactly 40.845. The artifact stores
+40.845000000000006 (Python 3.9 float summation), which rounds to 40.85;
+Python 3.12+ sums floats with compensation and would print 40.84. Use the
+artifact's 40.85 (or 40.8 at one decimal).
 
 | Claim (paper text) | Config | Runner script | Artifact (results/) | Seeds | Status |
 |---|---|---|---|---|---|
-| Primary metric, balanced proportion and lore-feasible proportion (Wilson 95% CI) for each of the 8 arms: `none`, `sim`, `sim_lore`, `rs@10`, `rs@100`, `rls@10`, `rls@100`, `nsga2@100` | `configs/ideahci/analyze_phase2.yaml` | `experiments/ideahci/analyze_phase2.py` (from `exp_phase2_llm.py` and `exp_phase2_baselines.py`) | `results/ideahci/phase2_analysis.json` | 10 per arm | planned |
-| H1 (primary): does lore feedback change the primary metric? `sim_lore` vs `sim` | `configs/ideahci/analyze_phase2.yaml` | `experiments/ideahci/analyze_phase2.py` | `results/ideahci/phase2_analysis.json` | 10 pairs | planned |
-| H2 (primary): does the LLM designer differ from a knowledge-free designer with the same interface and budget? `sim_lore` vs `rls@10` | `configs/ideahci/analyze_phase2.yaml` | `experiments/ideahci/analyze_phase2.py` | `results/ideahci/phase2_analysis.json` | 10 pairs | planned |
-| Secondary: `sim` vs `none`; `sim_lore` vs `rs@10`, `rls@100`, `rs@100`, `nsga2@100` (lore-infeasible candidates are not simulated for the baselines, an advantage that must be stated next to any of these results) | `configs/ideahci/analyze_phase2.yaml` | `experiments/ideahci/analyze_phase2.py` | `results/ideahci/phase2_analysis.json` | 10 pairs each | planned |
+| Per arm, primary metric mean [95% CI], balanced runs (Wilson 95%): `none` 48.92 [47.38, 50.46], 0/10 [0.00, 0.28]; `sim` 30.71 [20.57, 40.85], 1/10 [0.02, 0.40]; `sim_lore` 40.85 [32.04, 49.65], 0/10; `rs@10` 33.30 [25.21, 41.39], 1/10; `rls@10` 36.66 [28.69, 44.63], 0/10; `rs@100` 21.06 [16.73, 25.39], 1/10; `rls@100` 13.22 [8.10, 18.34], 4/10 [0.17, 0.69]; `nsga2@100` 15.32 [11.71, 18.94], 0/10. Start design (SMART_START) 49.77. Selected design lore-feasible in 10/10 runs for every arm except `none` (8/10; its 2 lore-infeasible picks were scored as the start design). Mean evaluations used: `none` 1.0, `sim` 9.2, `sim_lore` 9.6, `rs@10` 9.7, `rls@10` 10.0, `rs@100` 90.7, `rls@100` 87.1, `nsga2@100` 99.0 | `configs/ideahci/analyze_phase2.yaml` | `experiments/ideahci/analyze_phase2.py` (from `exp_phase2_llm.py` and `exp_phase2_baselines.py`) | `results/ideahci/phase2_analysis.json` (`per_arm`) | 10 per arm | verified |
+| H1 (primary) NOT SUPPORTED: lore feedback did not lower the primary metric. `sim_lore` - `sim`: mean difference +10.14 pp [-2.60, +22.87]; `sim_lore` lower in 3/10 seeds; W = 10, n = 10, p = 0.0840, Holm p = 0.1680, r = +0.64; not significant. The direction is the opposite of the hypothesis and of the single-seed pilot | `configs/ideahci/analyze_phase2.yaml` | `experiments/ideahci/analyze_phase2.py` | `results/ideahci/phase2_analysis.json` (`comparisons.primary[0]`) | 10 pairs | verified (negative result) |
+| H2 (primary) NOT SUPPORTED: at the same interface and budget, the LLM designer did not beat a knowledge-free designer. `sim_lore` - `rls@10`: mean difference +4.18 pp [-8.72, +17.09]; `sim_lore` lower in 4/10 seeds; W = 20, n = 10, p = 0.4922, Holm p = 0.4922, r = +0.27; not significant | `configs/ideahci/analyze_phase2.yaml` | `experiments/ideahci/analyze_phase2.py` | `results/ideahci/phase2_analysis.json` (`comparisons.primary[1]`) | 10 pairs | verified (negative result) |
+| Secondary (Holm over 5): `sim` - `none` -18.21 pp [-28.54, -7.88], `sim` lower in 9/10, W = 2, p = 0.0059, Holm p = 0.0156, r = -0.93, significant (simulation feedback helps); `sim_lore` - `rs@10` +7.55 [-4.86, +19.96], 3/10, W = 14, p = 0.1934, Holm p = 0.1934, r = +0.49, not significant; `sim_lore` - `rls@100` +27.63 [+17.24, +38.02], 1/10, W = 1, p = 0.0039, Holm p = 0.0156, r = +0.96, significant; `sim_lore` - `rs@100` +19.79 [+10.87, +28.70], 1/10, W = 1, p = 0.0039, Holm p = 0.0156, r = +0.96, significant; `sim_lore` - `nsga2@100` +25.52 [+15.45, +35.60], 0/10, W = 0, p = 0.0020, Holm p = 0.0098, r = +1.00, significant. The baselines did not simulate lore-infeasible candidates (spec decision 2), an advantage that must be stated next to these results | `configs/ideahci/analyze_phase2.yaml` | `experiments/ideahci/analyze_phase2.py` | `results/ideahci/phase2_analysis.json` (`comparisons.secondary`) | 10 pairs each | verified |
+| LLM replies (num_predict 2048): `none` 10/10 usable; `sim` 92 usable of 99 replies (2 cut off at the output cap, 5 rejected for more than 5 changes); `sim_lore` 96 of 100 (1 cut off, 3 rejected); no failed calls; mean latency per call 73.2 s (`none`), 91.5 s (`sim`), 88.6 s (`sim_lore`); largest prompt 5,247 tokens (num_ctx 12,288) | `configs/ideahci/exp_phase2_llm.yaml` | `experiments/ideahci/exp_phase2_llm.py` | `results/ideahci/phase2_analysis.json` (`llm_replies`) | 10 per mode | verified |
 
 ## Status legend
 
