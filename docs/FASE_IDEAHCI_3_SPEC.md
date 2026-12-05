@@ -60,15 +60,22 @@
 >    karena Q1 dan Q2 tidak diuji, p Holm untuk Q3 dibatasi atas oleh 3p (Bonferroni), dan
 >    batas itu yang dipakai.
 
-## Status: DISETUJUI (2026-12-06), sedang berjalan
+## Status: SELESAI (2026-12-06)
 
 | Langkah | Status | Bukti |
 |---|---|---|
 | 1. Pembaca teks | selesai (dikunci) | `src/agents_llm/rationale_claims.py`; 21 test dengan kalimat fixture di `tests/test_rationale_claims.py`; disusun dari 21 alasan pilot 1 dan 6 alasan pilot 2 yang sudah terbaca; baris `planned` Fase 3 di `CLAIMS_LEDGER.md` |
 | 2. Lembar penandaan | selesai (penandaan awal agent, diverifikasi peneliti tanpa perubahan, commit `cbe0449`; commit `8b65194` kosong, dibuat sebelum penandaan terpasang) | `docs/ideahci/PHASE3_CODEBOOK.md`, `experiments/ideahci/make_phase3_annotation_sheet.py`, `experiments/ideahci/annotate_phase3.py`; pembagian data di `src/infrastructure/ideahci_phase3.py` (2 test); `annotations/ideahci/phase3_annotations.csv`: 53 baris dari agent dengan bukti (keputusan 8) |
-| 3. Validasi pembaca | kode siap, run di Mac belum | `experiments/ideahci/validate_phase3_reader.py` |
-| 4. Analisis Fase 3 | kode siap, run di Mac belum | `experiments/ideahci/analyze_phase3.py`, `configs/ideahci/analyze_phase3.yaml`; ukuran per usulan dan per run di `src/metrics/phase3_scoring.py` (5 test) |
-| 5. Dokumentasi | belum | |
+| 3. Validasi pembaca | selesai | `experiments/ideahci/validate_phase3_reader.py`; artifact `results/ideahci/phase3_reader_validation.json` (commit `4b15c3f`; dijalankan ulang di `c943ce9` dengan hasil identik, hanya provenance berbeda); label cek konsistensi (keputusan 8) |
+| 4. Analisis Fase 3 | selesai | `experiments/ideahci/analyze_phase3.py`, `configs/ideahci/analyze_phase3.yaml`; ukuran per usulan dan per run di `src/metrics/phase3_scoring.py` (5 test); artifact `results/ideahci/phase3_explanations.json` dan gambar `figures/ideahci/phase3_explanations.*` (commit `71d8276`, kode `c11518d`, Python 3.9.6, tanpa perubahan yang belum di-commit) |
+| 5. Dokumentasi | selesai | baris Fase IDEAHCI-3 di `CLAIMS_LEDGER.md` ditulis ulang dengan angka persis (2026-12-06); tabel ini |
+
+**Hasil (ringkas; angka lengkap di `CLAIMS_LEDGER.md`):** penjelasan qwen umumnya sesuai dengan
+tindakannya (sekitar 82–84% klaim perubahan benar arah di `sim`/`sim_lore`; deskriptif, diukur pada
+klaim yang tertangkap pembaca) dan klaim lorenya sebagian besar benar (87–88%; deskriptif), tetapi
+hanya sekitar 36–37% usulan yang benar-benar lebih baik daripada titik tolaknya. Umpan balik lore
+tidak mengubah proporsi itu (Q3, p batas keluarga = 1,0). Pembaca teks tidak lulus ambang untuk
+klaim perubahan (recall 0,613), dan pengecekannya tidak independen (keputusan 8).
 
 ---
 

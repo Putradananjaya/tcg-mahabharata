@@ -421,19 +421,27 @@ artifact's 40.85 (or 40.8 at one decimal).
 
 ## Paper IDEA HCI 2027 — Fase IDEAHCI-3 (explanations, pre-registered)
 
-Planned rows for docs/FASE_IDEAHCI_3_SPEC.md, added with the rule-based reader
-(step 1), before the reader meets the blind-annotated test set or any Fase 2
-rationale. Phrased as questions; rewritten with the exact numbers, or retracted,
-whichever way the results go (spec step 5). Unit = run (10 seeds per mode);
-per-mode mean +/- 95% t-interval; paired comparisons sim_lore vs sim by exact
-Wilcoxon, Holm over the 3 tests.
+Rows planned in docs/FASE_IDEAHCI_3_SPEC.md with the locked reader (step 1),
+rewritten on 2026-12-06 with the exact numbers of
+`results/ideahci/phase3_reader_validation.json` (commit `4b15c3f`; rerun in
+`c943ce9` identical except provenance) and `results/ideahci/phase3_explanations.json`
+(commit `71d8276`, code `c11518d`, Python 3.9.6, no uncommitted changes).
+Numbers are copied from the artifacts with the 3 decimals the scripts print.
+
+Two human decisions bound every row (spec decisions 8 and 9): the annotations
+of the 13 test rationales were pre-filled by the agent that wrote the reader
+and verified by the researcher without changes, so the reader check is a
+CONSISTENCY CHECK, not an independent accuracy estimate; and, because the
+reader failed the 0.80 threshold for change claims, Q1 and Q2 are reported
+descriptively only and only Q3 is tested. Unit = run (10 seeds per mode);
+per-mode mean [95% t-interval] over the runs where a measure is defined.
 
 | Claim (paper text) | Config | Runner script | Artifact (results/) | Seeds | Status |
 |---|---|---|---|---|---|
-| Consistency of the rule-based reader with the annotations of 13 held-out pilot-2 rationales: precision and recall for change claims (parameter + direction) and for lore claims; threshold 0.80 for both (spec decision 5). NOT an independent accuracy estimate: by human decision of 2026-12-06 (spec decision 8) the annotations were pre-filled by the agent that wrote the reader and verified by the researcher; the paper must say so | - | `experiments/ideahci/validate_phase3_reader.py` | `results/ideahci/phase3_reader_validation.json` | 13 rationales | planned |
-| Q1: do the changes the rationales state match the changes made (direction accuracy; value accuracy and coverage descriptive), per mode; does `sim_lore` differ from `sim`? | `configs/ideahci/analyze_phase3.yaml` | `experiments/ideahci/analyze_phase3.py` | `results/ideahci/phase3_explanations.json` | 10 per mode | planned |
-| Q2: are the lore constraints the rationales claim to satisfy actually satisfied, per mode; does `sim_lore` differ from `sim`? | `configs/ideahci/analyze_phase3.yaml` | `experiments/ideahci/analyze_phase3.py` | `results/ideahci/phase3_explanations.json` | 10 per mode | planned |
-| Q3: what share of proposals lowers the in-loop largest deviation below its anchor's, per mode; does `sim_lore` differ from `sim`? | `configs/ideahci/analyze_phase3.yaml` | `experiments/ideahci/analyze_phase3.py` | `results/ideahci/phase3_explanations.json` | 10 per mode | planned |
+| Reader consistency check on 13 held-out pilot-2 rationales (not independent, decision 8): change claims precision 0.864 (19/22, Wilson [0.667, 0.953]), recall 0.613 (19/31, Wilson [0.438, 0.763]), fails the 0.80 threshold; lore claims precision 0.913 (21/23, Wilson [0.732, 0.976]), recall 0.955 (21/22, Wilson [0.782, 0.992]), passes; stated values agree on 15/17 matched change claims. Misses come from self-corrections ("Wait", "Actually"), a lore phrase before the claims, and value-only restatements; the reader is locked and was not changed | - | `experiments/ideahci/validate_phase3_reader.py` | `results/ideahci/phase3_reader_validation.json` | 13 rationales | verified (as a consistency check) |
+| Q1 (descriptive): share of change claims correct in direction, `none` 0.798 [0.642, 0.954] (9 runs; 1 without claims), `sim` 0.838 [0.783, 0.893], `sim_lore` 0.824 [0.754, 0.895]; share of actual changes named, `none` 0.682 [0.477, 0.886], `sim` 0.754 [0.673, 0.835], `sim_lore` 0.746 [0.647, 0.844]; share of stated values correct, `none` 0.857 [0.632, 1.083] (7 runs; the t-interval exceeds 1), `sim` 0.893 [0.797, 0.990], `sim_lore` 0.908 [0.829, 0.986]; change claims read: 31, 205, 188. Measured only on the claims the reader found (recall 0.613) | `configs/ideahci/analyze_phase3.yaml` | `experiments/ideahci/analyze_phase3.py` | `results/ideahci/phase3_explanations.json` (`per_mode`) | 10 per mode | verified (descriptive) |
+| Q2 (descriptive): share of lore claims the proposal actually satisfies, `none` 1.000 (6 runs, 4 without lore claims; 10/10 claims), `sim` 0.874 [0.764, 0.984] (86/99 claims), `sim_lore` 0.882 [0.816, 0.947] (112/130 claims) | `configs/ideahci/analyze_phase3.yaml` | `experiments/ideahci/analyze_phase3.py` | `results/ideahci/phase3_explanations.json` (`per_mode`) | 10 per mode | verified (descriptive) |
+| Q3: share of proposals whose in-loop largest deviation is below their anchor's, `none` 0.400 [0.031, 0.769], `sim` 0.368 [0.282, 0.453], `sim_lore` 0.360 [0.232, 0.488]. `sim_lore` - `sim`: mean difference -0.008 [-0.162, +0.147], W = 16, n = 8 pairs (2 zero differences dropped), exact p = 0.8438, family bound (3 tests) p = 1.0000, r = -0.11; not significant | `configs/ideahci/analyze_phase3.yaml` | `experiments/ideahci/analyze_phase3.py` | `results/ideahci/phase3_explanations.json` (`q3_test`) | 10 pairs | verified (negative result) |
 
 ## Status legend
 
