@@ -1,0 +1,41 @@
+# IDEAHCI-2 Langkah 3 (docs/FASE_IDEAHCI_2_SPEC.md): non-LLM baselines, 10 seeds.
+#
+# Like the other configs in this repo, this file documents the run; the
+# runner, src/infrastructure/ideahci_phase2.py and src/optim/ideahci_baselines.py
+# define the same constants.
+
+extends: ../base.yaml
+
+experiment:
+  id: ideahci_phase2_baselines
+  runner: experiments/ideahci/exp_phase2_baselines.py
+  baselines: src/optim/ideahci_baselines.py::run_baseline
+  protocol: src/infrastructure/ideahci_phase2.py
+
+seeds:                          # human decision 2026-12-05 (spec decision 4)
+  n_seeds: 10
+  run_seed: 21000000 + i * 1000000   # i = 0..9, shared with the LLM arms (paired by seed)
+  eval_seed: run_seed           # every candidate of a run, every arm (common random numbers)
+  validation_seed: run_seed + 10000000
+  rng_seed: run_seed + rng_offset   # each run's own random.Random
+
+arms:                           # human decisions 2026-12-05 (spec decisions 1-2)
+  rs:    {rng_offset: 1, run_budget: 100, reported: {rs@10: 10, rs@100: 100}}
+  rls:   {rng_offset: 2, run_budget: 100, reported: {rls@10: 10, rls@100: 100}, max_changes: 5}
+  nsga2: {rng_offset: 3, run_budget: 99,  reported: {nsga2@100: 99}, pop_size: 10, objectives: [max_cell_deviation_pp, parity_score]}
+
+protocol:                       # spec section 1
+  theta_start: src.simulator.fitness.SMART_START   # its evaluation is free, it is never an output
+  n_feedback: 2000              # games per cell, one evaluation
+  lore: infeasible candidates are redrawn, never simulated, never counted (max_draws 100000 per candidate)
+  stop_rule: a candidate that is lore-feasible and balanced (all 6 cross cells within 50% +/- 10pp)
+  selection: src.agents_llm.balance_designer.select_best (Deb), among candidates; @10 = best of the first 10
+  n_validate: 20000             # final validation of every reported pick
+  reference: SMART_START validated once per seed with the same validation seed (spec decision 5)
+
+sessions:
+  checkpoints: results/ideahci/checkpoints/phase2_baselines/{unit}_seed{run_seed}.json   # not committed
+  resume: same command; the unit in progress is redone (deterministic); a checkpoint from other settings or code stops the run
+
+output:
+  artifact: results/ideahci/phase2_baselines.json   # raw per-seed values, no statistics across seeds

@@ -56,6 +56,7 @@ CROSSOVER_SWAP_PROB = 0.5      # src.optim.ga.crossover
 MUTATION_RATE = 0.15           # src.optim.ga.mutate
 MUTATION_STEP_FRACTION = 0.1   # src.optim.ga.mutate: sd = 10% of the parameter's range
 DEFAULT_MAX_DRAWS = 100_000    # redraw limit per candidate (spec 2.5)
+DEFAULT_LOG_EVERY = 10         # progress line every this many evaluations
 
 
 class DrawLimitReached(Exception):
@@ -150,9 +151,10 @@ def objectives(record: dict) -> tuple:
 class _Run:
     """Bookkeeping shared by the three arms."""
 
-    def __init__(self, evaluate, run_seed, n_feedback, budget, max_draws, lore_check, log):
+    def __init__(self, evaluate, run_seed, n_feedback, budget, max_draws, lore_check, log, log_every):
         self.evaluate, self.run_seed, self.n_feedback = evaluate, run_seed, n_feedback
         self.budget, self.max_draws, self.lore_check, self.log = budget, max_draws, lore_check, log
+        self.log_every = log_every
         self.candidates = []
         self.stop_reason = None
 
@@ -169,13 +171,14 @@ class _Run:
                   "lore": report, "evaluation": self.evaluate(theta, self.n_feedback, self.run_seed),
                   "usable": True, **extra}
         self.candidates.append(record)
-        if self.log:
-            self.log(f"  eval {record['iteration']:>3}/{self.budget}: "
-                     f"max dev {record['evaluation']['max_cell_deviation_pp']:.2f}pp")
         if is_accepted(record):
             self.stop_reason = "accepted"
         elif len(self.candidates) >= self.budget:
             self.stop_reason = "budget_exhausted"
+        if self.log and (record["iteration"] % self.log_every == 0 or self.done):
+            best = select_best(self.candidates)
+            self.log(f"    eval {record['iteration']:>3}/{self.budget}: best so far "
+                     f"{best['evaluation']['max_cell_deviation_pp']:.2f}pp (in-loop, n={self.n_feedback}/cell)")
         return record
 
     @property
@@ -231,7 +234,8 @@ _ARM_FUNCTIONS = {"rs": _run_rs, "rls": _run_rls, "nsga2": _run_nsga2}
 def run_baseline(arm: str, theta_start: dict, evaluate, run_seed: int, rng_seed: int, budget: int,
                  n_feedback: int = N_FEEDBACK, max_changes: int = MAX_CHANGES,
                  pop_size: int = NSGA2_POP_SIZE, max_draws: int = DEFAULT_MAX_DRAWS,
-                 bounds: dict = BOUNDS, lore_check=feasibility_report, log=None) -> dict:
+                 bounds: dict = BOUNDS, lore_check=feasibility_report, log=None,
+                 log_every: int = DEFAULT_LOG_EVERY) -> dict:
     """Run one baseline arm under the spec's protocol and return its full record.
 
     evaluate(theta, n_per_cell, base_seed) -> evaluate_theta-style dict (needs at
@@ -246,7 +250,7 @@ def run_baseline(arm: str, theta_start: dict, evaluate, run_seed: int, rng_seed:
     start_report = lore_check(theta_start)
     start = {"iteration": 0, "theta": dict(theta_start), "lore": start_report, "usable": True,
              "evaluation": evaluate(theta_start, n_feedback, run_seed)}
-    run = _Run(evaluate, run_seed, n_feedback, budget, max_draws, lore_check, log)
+    run = _Run(evaluate, run_seed, n_feedback, budget, max_draws, lore_check, log, log_every)
     try:
         _ARM_FUNCTIONS[arm](run, rng, bounds, start=start, max_changes=max_changes, pop_size=pop_size)
     except DrawLimitReached:
