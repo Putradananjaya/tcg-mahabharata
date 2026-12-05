@@ -4,6 +4,14 @@ Panduan ini dipakai untuk menandai klaim di **13 alasan uji**
 (`annotations/ideahci/phase3_test_rationales.md`). Hasil penandaan Anda menjadi acuan
 untuk mengukur akurasi pembaca teks (spec `docs/FASE_IDEAHCI_3_SPEC.md`, §2).
 
+## Cara termudah: alat bantu tanya-jawab
+
+Jalankan `venv/bin/python experiments/ideahci/annotate_phase3.py`. Alat ini menampilkan
+setiap alasan kalimat demi kalimat dan menanyakan dua hal per kalimat; kunci parameter dipilih
+dari menu, dan baris CSV ditulis otomatis. Semua penilaian tetap dari Anda; alat ini tidak
+menampilkan hasil pembaca teks. Ctrl+C aman, dan menjalankannya lagi melanjutkan dari alasan
+yang belum selesai.
+
 ## Aturan umum
 
 1. **Tandai apa yang dikatakan teks, bukan apakah teks itu benar.** Benar atau tidaknya klaim
