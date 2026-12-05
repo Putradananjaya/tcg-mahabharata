@@ -33,7 +33,20 @@
 >    ditambah **3 uji berpasangan `sim_lore` vs `sim`** (Q1, Q2, Q3), Wilcoxon eksak,
 >    Holm atas 3 uji.
 
-## Status: DRAF (belum disetujui)
+> 7. **Ketentuan tambahan dari draf agent disetujui apa adanya (2026-12-06):** perlakuan run
+>    tanpa butir yang dinilai (§1.4); perubahan nyata dihitung terhadap titik tolak usulan
+>    (§1.1); Q2 hanya menghitung klaim "terpenuhi" (§1.2); hanya alasan dari usulan yang
+>    dipakai yang dinilai (§0); Holm tetap atas 3 uji apa pun hasil validasi (§3).
+
+## Status: DISETUJUI (2026-12-06), belum ada run
+
+| Langkah | Status | Bukti |
+|---|---|---|
+| 1. Pembaca teks | belum | |
+| 2. Lembar penandaan | belum | |
+| 3. Validasi pembaca | belum | |
+| 4. Analisis Fase 3 | belum | |
+| 5. Dokumentasi | belum | |
 
 ---
 
