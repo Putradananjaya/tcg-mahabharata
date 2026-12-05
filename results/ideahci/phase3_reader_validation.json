@@ -1,0 +1,465 @@
+{
+  "experiment": "ideahci_phase3_reader_validation",
+  "spec": "docs/FASE_IDEAHCI_3_SPEC.md (Langkah 3)",
+  "label": "consistency check, NOT an independent accuracy estimate: annotations pre-filled by the agent that wrote the reader and verified by the researcher (spec decision 8)",
+  "provenance": {
+    "git_commit": "b0436fa8f73fd4627ac9a8ffc0c02a63ebc7b42b",
+    "git_branch": "ideahci-2027",
+    "git_dirty": false,
+    "python_version": "3.9.6",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "library_versions": {
+      "numpy": "2.0.2",
+      "matplotlib": "3.9.4"
+    },
+    "timestamp_utc": "2026-12-05T18:36:58+00:00"
+  },
+  "inputs": {
+    "results/ideahci/llm_designer_pilot2.json": {
+      "sha256": "71dda684c5c6afc3c676cc7c25e4108eb2b1fb0ee4b929d77e7ae738d2c2cd65",
+      "last_commit": "7f028dbbb9ecd52b2a39ccb0b939254628388e8e"
+    },
+    "annotations/ideahci/phase3_annotations.csv": {
+      "sha256": "be97de02a683b2bfebc4b3bc671068e3467d07308ddd0cb7a450282f74581e4c",
+      "last_commit": "5fa2f4de0e7e9f2268d58a0742f5b7dccd4f793b"
+    },
+    "src/agents_llm/rationale_claims.py": {
+      "sha256": "a7e53973f7667ce6212bc7861491fe6db64c01704b1ef93f71addd24b0676c2d",
+      "last_commit": "17f0df86d512f3bd6b3e9c04e368f9976ddd5d54"
+    }
+  },
+  "test_ids": [
+    "pilot2:none:1",
+    "pilot2:sim:4",
+    "pilot2:sim:5",
+    "pilot2:sim:7",
+    "pilot2:sim:8",
+    "pilot2:sim:9",
+    "pilot2:sim:10",
+    "pilot2:sim_lore:4",
+    "pilot2:sim_lore:5",
+    "pilot2:sim_lore:6",
+    "pilot2:sim_lore:7",
+    "pilot2:sim_lore:8",
+    "pilot2:sim_lore:10"
+  ],
+  "thresholds": {
+    "precision": 0.8,
+    "recall": 0.8
+  },
+  "results": {
+    "change": {
+      "precision": {
+        "value": 0.8636363636363636,
+        "hits": 19,
+        "n": 22,
+        "wilson_95": [
+          0.6666501283342828,
+          0.9525099628594474
+        ]
+      },
+      "recall": {
+        "value": 0.6129032258064516,
+        "hits": 19,
+        "n": 31,
+        "wilson_95": [
+          0.43824108619660723,
+          0.7626689857961972
+        ]
+      },
+      "passes_threshold": false
+    },
+    "lore": {
+      "precision": {
+        "value": 0.9130434782608695,
+        "hits": 21,
+        "n": 23,
+        "wilson_95": [
+          0.7320401892425634,
+          0.9758199955157796
+        ]
+      },
+      "recall": {
+        "value": 0.9545454545454546,
+        "hits": 21,
+        "n": 22,
+        "wilson_95": [
+          0.7820195416134269,
+          0.9919305723787363
+        ]
+      },
+      "passes_threshold": true
+    },
+    "change_values_agree": {
+      "value": 0.8823529411764706,
+      "hits": 15,
+      "n": 17,
+      "wilson_95": [
+        0.6566364940511413,
+        0.9671202262362073
+      ]
+    }
+  },
+  "per_rationale": {
+    "pilot2:none:1": {
+      "change": {
+        "matched": [
+          [
+            "rjs_karna_dmg",
+            "naik"
+          ],
+          [
+            "stw_arjuna_pasupati_dmg",
+            "turun"
+          ]
+        ],
+        "reader_only": [],
+        "annotation_only": [
+          [
+            "stw_yudhistira_heal",
+            "turun"
+          ]
+        ]
+      },
+      "lore": {
+        "matched": [
+          "L4"
+        ],
+        "reader_only": [
+          "L16",
+          "L17"
+        ],
+        "annotation_only": []
+      },
+      "reader_n_unspecific": 1
+    },
+    "pilot2:sim:4": {
+      "change": {
+        "matched": [
+          [
+            "stw_yudhistira_hp",
+            "turun"
+          ]
+        ],
+        "reader_only": [],
+        "annotation_only": []
+      },
+      "lore": {
+        "matched": [],
+        "reader_only": [],
+        "annotation_only": []
+      },
+      "reader_n_unspecific": 1
+    },
+    "pilot2:sim:5": {
+      "change": {
+        "matched": [
+          [
+            "stw_arjuna_pasupati_dmg",
+            "turun"
+          ],
+          [
+            "stw_yudhistira_hp",
+            "turun"
+          ]
+        ],
+        "reader_only": [],
+        "annotation_only": []
+      },
+      "lore": {
+        "matched": [
+          "L1",
+          "L16",
+          "L17",
+          "L2"
+        ],
+        "reader_only": [],
+        "annotation_only": []
+      },
+      "reader_n_unspecific": 0
+    },
+    "pilot2:sim:7": {
+      "change": {
+        "matched": [
+          [
+            "stw_arjuna_pasupati_dmg",
+            "turun"
+          ],
+          [
+            "stw_yudhistira_hp",
+            "turun"
+          ]
+        ],
+        "reader_only": [],
+        "annotation_only": []
+      },
+      "lore": {
+        "matched": [],
+        "reader_only": [],
+        "annotation_only": []
+      },
+      "reader_n_unspecific": 0
+    },
+    "pilot2:sim:8": {
+      "change": {
+        "matched": [
+          [
+            "rjs_karna_dmg",
+            "naik"
+          ]
+        ],
+        "reader_only": [],
+        "annotation_only": [
+          [
+            "rjs_karna_recoil",
+            "turun"
+          ],
+          [
+            "stw_yudhistira_hp",
+            "turun"
+          ]
+        ]
+      },
+      "lore": {
+        "matched": [
+          "L14",
+          "L8"
+        ],
+        "reader_only": [],
+        "annotation_only": []
+      },
+      "reader_n_unspecific": 2
+    },
+    "pilot2:sim:9": {
+      "change": {
+        "matched": [
+          [
+            "rjs_balarama_dmg",
+            "naik"
+          ],
+          [
+            "rjs_karna_dmg",
+            "naik"
+          ],
+          [
+            "stw_yudhistira_hp",
+            "turun"
+          ]
+        ],
+        "reader_only": [],
+        "annotation_only": [
+          [
+            "stw_yudhistira_dr",
+            "turun"
+          ]
+        ]
+      },
+      "lore": {
+        "matched": [
+          "L1",
+          "L2"
+        ],
+        "reader_only": [],
+        "annotation_only": []
+      },
+      "reader_n_unspecific": 0
+    },
+    "pilot2:sim:10": {
+      "change": {
+        "matched": [],
+        "reader_only": [],
+        "annotation_only": [
+          [
+            "rjs_balarama_dmg",
+            "naik"
+          ],
+          [
+            "stw_yudhistira_hp",
+            "turun"
+          ]
+        ]
+      },
+      "lore": {
+        "matched": [
+          "L4",
+          "L8"
+        ],
+        "reader_only": [],
+        "annotation_only": []
+      },
+      "reader_n_unspecific": 0
+    },
+    "pilot2:sim_lore:4": {
+      "change": {
+        "matched": [
+          [
+            "rjs_balarama_dmg",
+            "naik"
+          ],
+          [
+            "stw_arjuna_hp",
+            "turun"
+          ]
+        ],
+        "reader_only": [],
+        "annotation_only": []
+      },
+      "lore": {
+        "matched": [
+          "L1",
+          "L10",
+          "L6",
+          "L8"
+        ],
+        "reader_only": [],
+        "annotation_only": []
+      },
+      "reader_n_unspecific": 0
+    },
+    "pilot2:sim_lore:5": {
+      "change": {
+        "matched": [
+          [
+            "rjs_balarama_dmg",
+            "naik"
+          ],
+          [
+            "stw_arjuna_hp",
+            "turun"
+          ],
+          [
+            "stw_yudhistira_hp",
+            "turun"
+          ]
+        ],
+        "reader_only": [],
+        "annotation_only": []
+      },
+      "lore": {
+        "matched": [
+          "L1",
+          "L6",
+          "L8"
+        ],
+        "reader_only": [],
+        "annotation_only": []
+      },
+      "reader_n_unspecific": 0
+    },
+    "pilot2:sim_lore:6": {
+      "change": {
+        "matched": [],
+        "reader_only": [],
+        "annotation_only": [
+          [
+            "rjs_balarama_hp",
+            "naik"
+          ],
+          [
+            "rjs_karna_hp",
+            "naik"
+          ],
+          [
+            "stw_arjuna_pasupati_dmg",
+            "turun"
+          ]
+        ]
+      },
+      "lore": {
+        "matched": [
+          "L8"
+        ],
+        "reader_only": [],
+        "annotation_only": [
+          "L4"
+        ]
+      },
+      "reader_n_unspecific": 0
+    },
+    "pilot2:sim_lore:7": {
+      "change": {
+        "matched": [
+          [
+            "rjs_karna_dmg",
+            "naik"
+          ],
+          [
+            "stw_arjuna_hp",
+            "turun"
+          ]
+        ],
+        "reader_only": [],
+        "annotation_only": []
+      },
+      "lore": {
+        "matched": [],
+        "reader_only": [],
+        "annotation_only": []
+      },
+      "reader_n_unspecific": 0
+    },
+    "pilot2:sim_lore:8": {
+      "change": {
+        "matched": [],
+        "reader_only": [
+          [
+            "rjs_balarama_hp",
+            "-"
+          ],
+          [
+            "tms_duryodana_angkara_dmg",
+            "-"
+          ]
+        ],
+        "annotation_only": [
+          [
+            "rjs_balarama_hp",
+            "naik"
+          ],
+          [
+            "tms_duryodana_angkara_dmg",
+            "naik"
+          ]
+        ]
+      },
+      "lore": {
+        "matched": [
+          "L4"
+        ],
+        "reader_only": [],
+        "annotation_only": []
+      },
+      "reader_n_unspecific": 0
+    },
+    "pilot2:sim_lore:10": {
+      "change": {
+        "matched": [
+          [
+            "stw_yudhistira_hp",
+            "-"
+          ]
+        ],
+        "reader_only": [
+          [
+            "rjs_karna_hp",
+            "-"
+          ]
+        ],
+        "annotation_only": [
+          [
+            "rjs_karna_hp",
+            "naik"
+          ]
+        ]
+      },
+      "lore": {
+        "matched": [
+          "L8"
+        ],
+        "reader_only": [],
+        "annotation_only": []
+      },
+      "reader_n_unspecific": 0
+    }
+  }
+}
