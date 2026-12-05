@@ -33,8 +33,20 @@
 > 6. **Dua hipotesis utama**, dengan koreksi Holm di antara keduanya:
 >    H1 `sim_lore` vs `sim`, dan H2 `sim_lore` vs random local search @10.
 >    Lima perbandingan lainnya sekunder (§4.3).
+> 7. **Versi Python tetap 3.9.6** (numpy 2.0.2), sama dengan artifact Fase 0–1. Ini
+>    **penyimpangan dari Aturan 7** (Python 3.11+) yang disengaja demi konsistensi antarfase,
+>    dan versinya tercatat di provenance setiap artifact.
 
-## Status: DRAF (belum disetujui)
+## Status: DISETUJUI (2026-12-05), belum ada run
+
+| Langkah | Status | Bukti |
+|---|---|---|
+| 1. Fungsi statistik | belum | |
+| 2. Pembanding | belum | |
+| 3. Runner pembanding | belum | |
+| 4. Runner LLM | belum | |
+| 5. Analisis | belum | |
+| 6. Dokumentasi | belum | |
 
 ---
 
@@ -247,13 +259,10 @@ simulasi dan tanpa angka yang di-hardcode.
 
 ---
 
-## 6. Butir terbuka (perlu keputusan sebelum Langkah 1)
+## 6. Butir terbuka
 
-1. **Versi Python.** Semua artifact Fase 0–1 dibuat dengan **Python 3.9.6** (numpy 2.0.2) di
-   venv Mac, sedangkan Aturan 7 menyebut Python 3.11+. *Usulan agent:* tetap 3.9.6 untuk
-   Fase 2 supaya konsisten dengan artifact sebelumnya, dan catat sebagai penyimpangan dari
-   Aturan 7. Alternatifnya membuat venv 3.11 sebelum Langkah 3, dengan konsekuensi versi
-   library Fase 2 berbeda dari Fase 0–1.
+Tidak ada. Satu-satunya butir di draf (versi Python) diputuskan manusia pada 2026-12-05:
+tetap 3.9.6 (keputusan 7).
 
 ---
 
