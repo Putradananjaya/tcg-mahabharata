@@ -7,3 +7,6 @@ dashboard/.angular/
 dashboard/.engine-build/
 dashboard/firebase-debug.log
 .DS_Store
+
+# Fase IDEAHCI session checkpoints (intermediate; the final artifacts hold everything)
+results/ideahci/checkpoints/

@@ -1,4 +1,8 @@
-"""IDEAHCI-1 Langkah 5: pilot of the LLM balance designer on the Mac.
+"""IDEAHCI-1 Langkah 5: FIRST pilot of the LLM balance designer (design v1, superseded).
+
+Kept for the record of results/ideahci/llm_designer_pilot.json, whose findings led
+to design v2 (docs/FASE_IDEAHCI_1_SPEC.md). Running it now stops with a message:
+reproduce it at commit 6b564a1; the current pilot is llm_designer_pilot2.py.
 
 Spec: docs/FASE_IDEAHCI_1_SPEC.md, Langkah 5. One run per mode ("none",
 "sim", "sim_lore"), all starting from SMART_START with the same run seed,
@@ -116,6 +120,15 @@ def print_summary(runs: dict) -> None:
 
 
 def main():
+    raise SystemExit(
+        "This runner produced the FIRST pilot (design v1, results/ideahci/llm_designer_pilot.json). "
+        "The designer is now design v2, so running it here would not reproduce that pilot. "
+        "To reproduce pilot 1, check out commit 6b564a1. For the current pilot run "
+        "experiments/ideahci/llm_designer_pilot2.py."
+    )
+
+
+def _main_design_v1():
     host = DEFAULT_HOST
     version, entry = preflight(host)
     llm_call = designer.make_ollama_llm_call(MODEL, think=THINK, host=host)

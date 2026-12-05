@@ -1,15 +1,21 @@
 """Prompts and per-iteration feedback for the LLM balance designer.
 
-Fase IDEAHCI-1, Langkah 2 (docs/FASE_IDEAHCI_1_SPEC.md).
+Fase IDEAHCI-1, Langkah 2 (docs/FASE_IDEAHCI_1_SPEC.md), revised to design v2
+after the first pilot (human decisions 2026-12-05): each proposal changes at
+most `max_changes` parameters of its starting point, the starting point is
+the best proposal so far, and the task carries a note that outcomes change
+in steps.
 
-The opening prompt is the same for every mode and is byte-identical to the
-Fase 0 smoke-test prompt for the same inputs (that script imports it from
-here; tests/test_prompts.py checks the sha256 against the committed artifact).
+build_initial_prompt is the Fase 0 smoke-test prompt and is kept unchanged
+(tests/test_prompts.py checks its sha256 against the committed artifact). The
+designer uses build_designer_initial_prompt / build_revision_prompt, which
+share the same context section.
 
 Modes (the ablation of the IDEA HCI paper):
   none      one proposal, no feedback
-  sim       after each proposal: format/range errors, measured matchups,
-            average win rates, parity score, balanced status
+  sim       after each proposal: why a reply could not be used, the
+            parameters it changed, measured matchups, averages, largest
+            deviation, balanced status, parity score
   sim_lore  everything in `sim` plus the violated lore constraints with their
             narrative rationale and source
 `sim` never reports lore status after the opening prompt: the effect of lore
@@ -104,7 +110,7 @@ def _context_lines(theta: dict, bounds: dict, balance: dict) -> list:
 
 
 def build_initial_prompt(theta: dict, bounds: dict, balance: dict) -> str:
-    """The opening prompt, identical for every mode (and to the Fase 0 smoke-test prompt)."""
+    """The Fase 0 smoke-test prompt, kept byte-identical (the designer uses build_designer_initial_prompt)."""
     lines = _context_lines(theta, bounds, balance)
     lines += ["", "## Task", "Propose a revised value for all 25 parameters such that:"]
     lines += _TASK_CRITERIA
@@ -141,51 +147,120 @@ def _lore_lines(lore_report: dict) -> list:
     return lines
 
 
-def feedback_lines(record: dict, mode: str) -> list:
-    """Feedback for one past iteration, as shown to the model.
+STEP_NOTE = (
+    "Note: outcomes in this game change in steps. A small change often has no effect at all "
+    "(for example, a character still needs the same number of hits to be knocked out), while "
+    "crossing such a threshold can change a matchup sharply."
+)
 
-    record keys used: iteration (1-based), validation, theta (or None),
-    lore (feasibility_report or None), evaluation (evaluate_theta result or
-    None). The record's rationale is deliberately not shown (see below).
+
+def _origin_label(anchor_iteration: int) -> str:
+    """Where a proposal started from: the current parameters (0) or an earlier proposal."""
+    return "the current parameters" if anchor_iteration == 0 else f"Proposal {anchor_iteration}"
+
+
+def describe_rejection(record: dict) -> str:
+    """Why a reply could not be used: schema problems, or more changes than allowed."""
+    if not record["validation"]["within_bounds"]:
+        return describe_validation_errors(record["validation"])
+    return (f"it changed {record['n_changes']} parameters ({', '.join(record['changes'])}); "
+            f"at most {record['max_changes']} may change from its starting point")
+
+
+def _changes_text(changes: dict) -> str:
+    """'key old->new; ...' for the parameters a proposal changed, or 'none'."""
+    if not changes:
+        return "none"
+    return "; ".join(f"{key} {old}->{new}" for key, (old, new) in changes.items())
+
+
+def _result_lines(evaluation: dict) -> list:
+    """Measured matchups, averages, largest deviation, balanced status and parity score."""
+    lines = [f"Measured balance ({evaluation['n_per_cell']} games per pair):"]
+    lines += _matchup_lines(balance_view_from_evaluation(evaluation))
+    lines.append(
+        f"Largest deviation from 50%: {evaluation['max_cell_deviation_pp']:.1f} points; "
+        f"balanced (every pair within 50% +/- {evaluation['parity_band_pp']:g} points): "
+        f"{'yes' if evaluation['balanced'] else 'no'}."
+    )
+    lines.append(f"Parity score (lower is better, 0 = perfectly even): {evaluation['parity_score']:.4f}")
+    return lines
+
+
+def feedback_lines(record: dict, mode: str) -> list:
+    """Feedback for one past iteration, as shown to the model (design v2).
+
+    record keys used: iteration, anchor_iteration, usable, validation,
+    n_changes, changes, max_changes, lore, evaluation. The record's own
+    rationale is deliberately not echoed back (token budget).
     """
     if mode not in ("sim", "sim_lore"):
         raise ValueError(f"mode {mode!r} has no feedback")
-    lines = [f"### Proposal {record['iteration']}"]
-    usable = record["validation"]["within_bounds"]
-    if not usable:
-        lines.append("This proposal could not be used: " + describe_validation_errors(record["validation"]) + ".")
+    lines = [f"### Proposal {record['iteration']} (started from {_origin_label(record['anchor_iteration'])})"]
+    if not record["usable"]:
+        lines.append("This proposal could not be used: " + describe_rejection(record) + ".")
         return lines
-
-    # Values only: the model's own past rationale is logged but not echoed back,
-    # which keeps 10 iterations inside num_ctx=8192 (a full history with
-    # rationales was estimated at ~10.7k tokens in the worst case).
-    lines.append("Values: " + json.dumps(record["theta"], separators=(", ", ": ")))
-    evaluation = record["evaluation"]
-    lines.append(f"Measured balance ({evaluation['n_per_cell']} games per pair):")
-    lines += _matchup_lines(balance_view_from_evaluation(evaluation))
-    lines.append(
-        f"Balanced (every pair within 50% +/- {evaluation['parity_band_pp']:g} points): "
-        f"{'yes' if evaluation['balanced'] else 'no'}; largest deviation from 50%: "
-        f"{evaluation['max_cell_deviation_pp']:.1f} points."
-    )
-    lines.append(f"Parity score (lower is better, 0 = perfectly even): {evaluation['parity_score']:.4f}")
+    lines.append("Changes: " + _changes_text(record["changes"]))
+    lines += _result_lines(record["evaluation"])
     if mode == "sim_lore":
         lines += _lore_lines(record["lore"])
     return lines
 
 
+def _best_so_far_lines(anchor: dict) -> list:
+    """The proposal the next one must start from (or the current parameters)."""
+    lines = ["", "## Your best proposal so far"]
+    if anchor["iteration"] == 0:
+        lines.append("None of your proposals is better than the current parameters yet. "
+                     "Start again from the current parameters listed above.")
+        return lines
+    lines.append(f"Proposal {anchor['iteration']} (largest deviation from 50%: "
+                 f"{anchor['evaluation']['max_cell_deviation_pp']:.1f} points).")
+    lines.append("Values: " + json.dumps(anchor["theta"], separators=(", ", ": ")))
+    return lines
+
+
+def _task_lines(max_changes: int, start_from: str, iteration: int, k_max: int) -> list:
+    """The task: change at most max_changes parameters of the starting point, meeting the 3 criteria."""
+    lines = ["", "## Task"]
+    if k_max > 1:
+        lines.append(f"This is proposal {iteration} of at most {k_max}.")
+    lines.append(f"Start from {start_from} and change at most {max_changes} parameters; every other "
+                 "value must stay exactly as it is there. Choose the changes so that:")
+    lines += _TASK_CRITERIA
+    lines.append(STEP_NOTE)
+    lines.append(
+        f"First write `rationale` (at most {RATIONALE_MAX_WORDS} words) explaining which parameters you "
+        "change and why, then give all 25 parameter values (changed and unchanged)."
+    )
+    return lines
+
+
+def build_designer_initial_prompt(theta_start: dict, bounds: dict, start_balance: dict,
+                                  max_changes: int, k_max: int) -> str:
+    """Opening prompt of the designer (design v2), identical for every mode.
+
+    k_max is shown only for modes that may revise (k_max > 1).
+    """
+    lines = _context_lines(theta_start, bounds, start_balance)
+    lines += _task_lines(max_changes, "the current parameters", 1, k_max)
+    return "\n".join(lines)
+
+
 def build_revision_prompt(theta_start: dict, bounds: dict, start_balance: dict, history: list,
-                          mode: str, iteration: int, k_max: int) -> str:
-    """Prompt for iteration >= 2 in `sim` / `sim_lore`: opening context + every past proposal's feedback + task."""
+                          mode: str, iteration: int, k_max: int, anchor: dict, max_changes: int) -> str:
+    """Prompt for iteration >= 2 in `sim` / `sim_lore` (design v2).
+
+    Opening context + every past proposal's changes and measured results + the
+    best proposal so far (the anchor the next proposal must start from) + task.
+    anchor: {"iteration": 0 for the current parameters, "theta", "evaluation"}.
+    """
     lines = _context_lines(theta_start, bounds, start_balance)
     lines += ["", "## Your previous proposals and their measured results"]
     for record in history:
         lines += [""] + feedback_lines(record, mode)
-    lines += ["", "## Task", f"This is proposal {iteration} of at most {k_max}. "
-              "Using the measured results above, propose a new value for all 25 parameters such that:"]
-    lines += _TASK_CRITERIA
-    lines.append(
-        f"First write `rationale` (at most {RATIONALE_MAX_WORDS} words) explaining what you change "
-        "and why, then give all 25 parameter values."
-    )
+    lines += _best_so_far_lines(anchor)
+    start_from = ("the current parameters" if anchor["iteration"] == 0
+                  else f"your best proposal so far (Proposal {anchor['iteration']})")
+    lines += _task_lines(max_changes, start_from, iteration, k_max)
     return "\n".join(lines)

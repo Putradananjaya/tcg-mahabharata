@@ -1,0 +1,48 @@
+# IDEAHCI-1 Langkah 5 repeated with design v2 (docs/FASE_IDEAHCI_1_SPEC.md).
+# DIAGNOSTIC, not a paper claim: one seed per mode, so no comparison between
+# modes or between designs is allowed. Same setup as the first pilot
+# (configs/ideahci/llm_designer_pilot.yaml) except the design-v2 decisions.
+#
+# Like the other configs in this repo, this file documents the run; the
+# runner and src/agents_llm/balance_designer.py define the same constants.
+
+extends: ../base.yaml
+
+experiment:
+  id: ideahci_llm_designer_pilot2
+  runner: experiments/ideahci/llm_designer_pilot2.py
+  designer: src/agents_llm/balance_designer.py::run_balance_designer (DESIGN_VERSION = 2)
+  previous_pilot: results/ideahci/llm_designer_pilot.json (design v1)
+
+model:
+  tag: "qwen3.5:9b"             # human decision 2026-12-05
+  server: ollama (/api/generate)
+  think: false
+  temperature: 0.7
+  num_ctx: 12288                # human decision 2026-12-05
+  num_predict: 1024
+
+runs:
+  modes: [none, sim, sim_lore]
+  theta_start: src.simulator.fitness.SMART_START
+  run_seed: 20261205            # same as the first pilot; Fase 2 uses other seeds
+  llm_seed: run_seed + iteration
+
+designer:                       # design v2, human decisions 2026-12-05 after the first pilot
+  k_max: 10                     # mode "none": 1 proposal
+  max_changes: 5                # parameters that may differ from the proposal's starting point
+  anchor: best of the starting parameters and every usable proposal so far (selection rule below)
+  step_note: true               # the task says outcomes change in steps
+  n_feedback: 2000              # games per cell for in-loop feedback, eval seed = run_seed for every iteration
+  parity_band_pp: 10.0
+  stop_rule: usable AND lore-feasible AND balanced (same for every mode)
+  selection: Deb (lore-feasible first; then smallest max_cell_deviation_pp; then lowest parity_score; infeasible by lowest total_violation; ties earliest; output among proposals only)
+  n_validate: 20000             # N_MATCH, final check of the picked proposal
+  validation_seed: run_seed + 10000000
+
+sessions:
+  checkpoints: results/ideahci/checkpoints/pilot2/{mode}.json   # saved after every iteration, not committed
+  resume: same command continues from the next iteration; failed calls logged as interruptions and retried
+
+output:
+  artifact: results/ideahci/llm_designer_pilot2.json   # every raw reply stored unchanged
