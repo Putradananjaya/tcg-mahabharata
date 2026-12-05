@@ -57,8 +57,8 @@
 | Langkah | Status | Bukti |
 |---|---|---|
 | 1. Pembaca teks | selesai (dikunci) | `src/agents_llm/rationale_claims.py`; 21 test dengan kalimat fixture di `tests/test_rationale_claims.py`; disusun dari 21 alasan pilot 1 dan 6 alasan pilot 2 yang sudah terbaca; baris `planned` Fase 3 di `CLAIMS_LEDGER.md` |
-| 2. Lembar penandaan | penandaan awal agent siap, verifikasi peneliti belum | `docs/ideahci/PHASE3_CODEBOOK.md`, `experiments/ideahci/make_phase3_annotation_sheet.py`, `experiments/ideahci/annotate_phase3.py`; pembagian data di `src/infrastructure/ideahci_phase3.py` (2 test); `annotations/ideahci/phase3_annotations.csv`: 53 baris dari agent dengan bukti (keputusan 8) |
-| 3. Validasi pembaca | belum | |
+| 2. Lembar penandaan | selesai (penandaan awal agent, diverifikasi peneliti tanpa perubahan, commit `cbe0449`; commit `8b65194` kosong, dibuat sebelum penandaan terpasang) | `docs/ideahci/PHASE3_CODEBOOK.md`, `experiments/ideahci/make_phase3_annotation_sheet.py`, `experiments/ideahci/annotate_phase3.py`; pembagian data di `src/infrastructure/ideahci_phase3.py` (2 test); `annotations/ideahci/phase3_annotations.csv`: 53 baris dari agent dengan bukti (keputusan 8) |
+| 3. Validasi pembaca | kode siap, run di Mac belum | `experiments/ideahci/validate_phase3_reader.py` |
 | 4. Analisis Fase 3 | belum | |
 | 5. Dokumentasi | belum | |
 
