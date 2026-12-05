@@ -1,0 +1,2034 @@
+{
+  "experiment": "ideahci_llm_smoke_test",
+  "spec": "docs/FASE_IDEAHCI_0_SPEC.md (Langkah 4)",
+  "config": "configs/ideahci/llm_smoke_test.yaml",
+  "status": "complete",
+  "provenance": {
+    "git_commit": "db28230a49d81d0234743e8c569f4680c21ee41a",
+    "git_branch": "ideahci-2027",
+    "git_dirty": false,
+    "python_version": "3.9.6",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "library_versions": {
+      "numpy": "2.0.2",
+      "matplotlib": "3.9.4"
+    },
+    "timestamp_utc": "2026-12-04T15:21:56+00:00",
+    "ollama_version": "0.40.21",
+    "ollama_host": "http://localhost:11434"
+  },
+  "settings": {
+    "endpoint": "/api/generate",
+    "base_seed": 20260801,
+    "n_calls": 20,
+    "sampling_temperature": 0.7,
+    "n_determinism_calls": 5,
+    "determinism_temperature": 0.0,
+    "num_ctx": 8192,
+    "num_predict": 1024,
+    "call_timeout_s": 900,
+    "keep_alive": "10m",
+    "rationale_max_words": 120
+  },
+  "prompt": {
+    "system": "You are a game-balance designer for a three-faction trading card game based on the Mahabharata. You propose integer values for card parameters. Reply with the requested JSON object only.",
+    "user": "## Game\nParameter names have the form <faction>_<character>_<quantity>. Factions: stw = SATWIKA, rjs = RAJASIKA, tms = TAMASIKA. Each faction deck holds two characters.\n- hp: maximum hit points of the character\n- dmg: base damage of the character's attack (pasupati_dmg = Arjuna's Panah Pasupati attack; angkara_dmg = Duryodana's Angkara attack)\n- dr: flat reduction applied to every attack the character receives\n- heal: HP that Yudhistira's Sabda Rahayu attack restores to the attacker's own active character, never above its maximum HP\n- cost / cost_<type>: prana (energy) the attack costs; cost_univ can be paid with any prana\n- recoil: damage Karna's attack deals to Karna himself\n- mill: cards Sengkuni's attack moves from the opponent's deck to their discard pile\n- scale_value: bonus damage of Angkara per card in the opponent's discard pile\n\n## Current parameters\n{\n \"stw_yudhistira_hp\": 130,\n \"stw_yudhistira_dmg\": 30,\n \"stw_yudhistira_dr\": 20,\n \"stw_yudhistira_heal\": 20,\n \"stw_yudhistira_cost_satwika\": 1,\n \"stw_yudhistira_cost_univ\": 1,\n \"stw_arjuna_hp\": 110,\n \"stw_arjuna_pasupati_dmg\": 50,\n \"stw_arjuna_pasupati_cost\": 3,\n \"rjs_balarama_hp\": 70,\n \"rjs_balarama_dmg\": 35,\n \"rjs_balarama_cost\": 1,\n \"rjs_karna_hp\": 90,\n \"rjs_karna_dmg\": 60,\n \"rjs_karna_recoil\": 10,\n \"rjs_karna_cost\": 2,\n \"tms_sengkuni_hp\": 90,\n \"tms_sengkuni_dmg\": 35,\n \"tms_sengkuni_mill\": 2,\n \"tms_sengkuni_cost_tamasika\": 1,\n \"tms_sengkuni_cost_univ\": 1,\n \"tms_duryodana_hp\": 130,\n \"tms_duryodana_angkara_dmg\": 40,\n \"tms_duryodana_scale_value\": 5,\n \"tms_duryodana_angkara_cost\": 2\n}\n\n## Allowed range for each parameter (inclusive integers)\n- stw_yudhistira_hp: 90..150\n- stw_yudhistira_dmg: 20..45\n- stw_yudhistira_dr: 10..30\n- stw_yudhistira_heal: 15..35\n- stw_yudhistira_cost_satwika: 1..2\n- stw_yudhistira_cost_univ: 0..1\n- stw_arjuna_hp: 80..125\n- stw_arjuna_pasupati_dmg: 40..65\n- stw_arjuna_pasupati_cost: 2..3\n- rjs_balarama_hp: 60..95\n- rjs_balarama_dmg: 25..45\n- rjs_balarama_cost: 1..2\n- rjs_karna_hp: 70..110\n- rjs_karna_dmg: 45..65\n- rjs_karna_recoil: 5..20\n- rjs_karna_cost: 1..2\n- tms_sengkuni_hp: 75..105\n- tms_sengkuni_dmg: 20..40\n- tms_sengkuni_mill: 1..3\n- tms_sengkuni_cost_tamasika: 1..2\n- tms_sengkuni_cost_univ: 0..1\n- tms_duryodana_hp: 110..150\n- tms_duryodana_angkara_dmg: 30..50\n- tms_duryodana_scale_value: 3..8\n- tms_duryodana_angkara_cost: 2..3\n\n## Lore constraints (every one must hold)\n- L1: stw_yudhistira_hp > stw_arjuna_hp -- Yudhishthira as the receiver of dharma teachings (Anusasana Parva (Vol. XI))\n- L2: stw_yudhistira_dmg < stw_arjuna_pasupati_dmg -- Arjuna unmatched among Kshatriya (Vol. II, Kairata Parva)\n- L3: stw_yudhistira_dr > 0 -- dharma as protection (Anusasana Parva)\n- L4: stw_arjuna_pasupati_dmg + 15 >= max(rjs_karna_dmg, rjs_balarama_dmg, tms_sengkuni_dmg, tms_duryodana_angkara_dmg) -- Pasupata, weapon of Mahadeva (bench-scaling-adjusted) (Vol. II, Sec. XL)\n- L5: stw_arjuna_pasupati_cost >= 3 -- obtained through austerity and combat (Vol. II, Sec. XXXVIII-XLI)\n- L6: rjs_karna_dmg > rjs_balarama_dmg -- Balarama withdraws from the war (Vol. IV, Sec. CLVIII)\n- L7: rjs_karna_recoil > 0 -- power paid for with lifespan (Vol. III, Kundala-harana)\n- L8: rjs_karna_hp < stw_yudhistira_hp -- armor surrendered, fragility gained (Vol. III)\n- L9: rjs_karna_hp < tms_duryodana_hp -- Duryodhana trained 13 years (Vol. VII, Salya Parva)\n- L10: rjs_karna_dmg >= stw_yudhistira_dmg -- Karna the equal of Bhishma/Drona/Kripa (Vol. IV, p. 276)\n- L11: tms_sengkuni_hp < tms_duryodana_hp -- Sakuni the instigator, not a warrior (Vol. II, Dyuta Parva)\n- L12: tms_sengkuni_dmg < tms_duryodana_angkara_dmg -- manipulation over might (Vol. II, Dyuta Parva)\n- L13: tms_sengkuni_mill >= 1 -- ruin through manipulation (Vol. II, Dyuta Parva)\n- L14: tms_duryodana_hp >= stw_arjuna_hp -- skill and endurance from training (Vol. VII, p. 467)\n- L15: tms_duryodana_scale_value > 0 -- Angkara scales with destruction (Vol. VII)\n- L16: mean(Satwika HP) > mean(Rajasika HP) -- goodness vs. passion (Vol. V, Bhagavad Gita)\n- L17: mean(Rajasika damage) > mean(Satwika damage) -- goodness vs. passion (Vol. V, Bhagavad Gita)\n- L18: rjs_karna_cost <= stw_arjuna_pasupati_cost -- passion as fast tempo (Vol. V)\nIn L16 and L17: Satwika HP = stw_yudhistira_hp and stw_arjuna_hp; Rajasika HP = rjs_balarama_hp and rjs_karna_hp; Satwika damage = stw_yudhistira_dmg and stw_arjuna_pasupati_dmg; Rajasika damage = rjs_balarama_dmg and rjs_karna_dmg.\n\n## Current measured balance (row faction's win rate against the column faction, 20000 games per pair)\n- SATWIKA vs RAJASIKA: 99.7%\n- SATWIKA vs TAMASIKA: 87.3%\n- RAJASIKA vs SATWIKA: 0.3%\n- RAJASIKA vs TAMASIKA: 43.6%\n- TAMASIKA vs SATWIKA: 12.7%\n- TAMASIKA vs RAJASIKA: 56.6%\nAverage win rate against the other two factions: SATWIKA 93.5%, RAJASIKA 21.9%, TAMASIKA 34.6%\n\n## Task\nPropose a revised value for all 25 parameters such that:\n1. every value is an integer inside its allowed range;\n2. every lore constraint holds;\n3. the three factions move toward equal win rates against each other.\nFirst write `rationale` (at most 120 words) explaining the main changes, then give all 25 parameter values.",
+    "sha256": "813804f86d504f51f9bd33040b21eb068345c1dca6d3aec717aa945f29f4c997",
+    "balance_context_source": "results/ideahci/exp03_balance_matrix_v2.json (smart_start)"
+  },
+  "schema": {
+    "type": "object",
+    "properties": {
+      "rationale": {
+        "type": "string"
+      },
+      "stw_yudhistira_hp": {
+        "type": "integer",
+        "minimum": 90,
+        "maximum": 150
+      },
+      "stw_yudhistira_dmg": {
+        "type": "integer",
+        "minimum": 20,
+        "maximum": 45
+      },
+      "stw_yudhistira_dr": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 30
+      },
+      "stw_yudhistira_heal": {
+        "type": "integer",
+        "minimum": 15,
+        "maximum": 35
+      },
+      "stw_yudhistira_cost_satwika": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2
+      },
+      "stw_yudhistira_cost_univ": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "stw_arjuna_hp": {
+        "type": "integer",
+        "minimum": 80,
+        "maximum": 125
+      },
+      "stw_arjuna_pasupati_dmg": {
+        "type": "integer",
+        "minimum": 40,
+        "maximum": 65
+      },
+      "stw_arjuna_pasupati_cost": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 3
+      },
+      "rjs_balarama_hp": {
+        "type": "integer",
+        "minimum": 60,
+        "maximum": 95
+      },
+      "rjs_balarama_dmg": {
+        "type": "integer",
+        "minimum": 25,
+        "maximum": 45
+      },
+      "rjs_balarama_cost": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2
+      },
+      "rjs_karna_hp": {
+        "type": "integer",
+        "minimum": 70,
+        "maximum": 110
+      },
+      "rjs_karna_dmg": {
+        "type": "integer",
+        "minimum": 45,
+        "maximum": 65
+      },
+      "rjs_karna_recoil": {
+        "type": "integer",
+        "minimum": 5,
+        "maximum": 20
+      },
+      "rjs_karna_cost": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2
+      },
+      "tms_sengkuni_hp": {
+        "type": "integer",
+        "minimum": 75,
+        "maximum": 105
+      },
+      "tms_sengkuni_dmg": {
+        "type": "integer",
+        "minimum": 20,
+        "maximum": 40
+      },
+      "tms_sengkuni_mill": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3
+      },
+      "tms_sengkuni_cost_tamasika": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2
+      },
+      "tms_sengkuni_cost_univ": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "tms_duryodana_hp": {
+        "type": "integer",
+        "minimum": 110,
+        "maximum": 150
+      },
+      "tms_duryodana_angkara_dmg": {
+        "type": "integer",
+        "minimum": 30,
+        "maximum": 50
+      },
+      "tms_duryodana_scale_value": {
+        "type": "integer",
+        "minimum": 3,
+        "maximum": 8
+      },
+      "tms_duryodana_angkara_cost": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 3
+      }
+    },
+    "required": [
+      "rationale",
+      "stw_yudhistira_hp",
+      "stw_yudhistira_dmg",
+      "stw_yudhistira_dr",
+      "stw_yudhistira_heal",
+      "stw_yudhistira_cost_satwika",
+      "stw_yudhistira_cost_univ",
+      "stw_arjuna_hp",
+      "stw_arjuna_pasupati_dmg",
+      "stw_arjuna_pasupati_cost",
+      "rjs_balarama_hp",
+      "rjs_balarama_dmg",
+      "rjs_balarama_cost",
+      "rjs_karna_hp",
+      "rjs_karna_dmg",
+      "rjs_karna_recoil",
+      "rjs_karna_cost",
+      "tms_sengkuni_hp",
+      "tms_sengkuni_dmg",
+      "tms_sengkuni_mill",
+      "tms_sengkuni_cost_tamasika",
+      "tms_sengkuni_cost_univ",
+      "tms_duryodana_hp",
+      "tms_duryodana_angkara_dmg",
+      "tms_duryodana_scale_value",
+      "tms_duryodana_angkara_cost"
+    ]
+  },
+  "models": {
+    "qwen3.5:9b": {
+      "role": "primary",
+      "think": false,
+      "digest": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+      "size_bytes": 7639229431,
+      "details": {
+        "parent_model": "",
+        "format": "safetensors",
+        "family": "qwen3_5",
+        "families": null,
+        "parameter_size": "9.7B",
+        "quantization_level": "nvfp4",
+        "runner": "mlx"
+      },
+      "parameters": "repeat_penalty                 1\ntemperature                    1\ntop_k                          20\ntop_p                          0.95\ndraft_num_predict              3\nmin_p                          0\npresence_penalty               1.5",
+      "warmup": {
+        "temperature": 0.7,
+        "seed": 20260800,
+        "ok": true,
+        "wall_latency_s": 47.101077875,
+        "total_duration_s": 47.062102041,
+        "load_duration_s": 16.533588958,
+        "prompt_eval_count": 2079,
+        "eval_count": 491,
+        "eval_duration_s": 18.872223459,
+        "done_reason": "stop",
+        "thinking_present": false,
+        "response_raw": "{\n  \"rationale\": \"To balance Satwika's overwhelming dominance, I significantly increased Arjuna's base cost and reduced his damage output, while lowering Yudhistira's raw stats to prevent easy wins. For Rajasi, I lowered Karna's recoil and damage to curb his aggressive tempo, balancing against the now-weaker Satwika. Tamasika adjustments focus on increasing Duryodana's scale value for late-game pressure while slightly raising Sengkuni's HP to ensure he survives long enough to mill cards, correcting the previous imbalance where they were too weak to compete.\",\n  \"stw_yudhistira_hp\": 130,\n  \"stw_yudhistira_dmg\": 25,\n  \"stw_yudhistira_dr\": 20,\n  \"stw_yudhistira_heal\": 20,\n  \"stw_yudhistira_cost_satwika\": 2,\n  \"stw_yudhistira_cost_univ\": 0,\n  \"stw_arjuna_hp\": 110,\n  \"stw_arjuna_pasupati_dmg\": 50,\n  \"stw_arjuna_pasupati_cost\": 3,\n  \"rjs_balarama_hp\": 70,\n  \"rjs_balarama_dmg\": 28,\n  \"rjs_balarama_cost\": 1,\n  \"rjs_karna_hp\": 85,\n  \"rjs_karna_dmg\": 48,\n  \"rjs_karna_recoil\": 8,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 90,\n  \"tms_sengkuni_dmg\": 35,\n  \"tms_sengkuni_mill\": 2,\n  \"tms_sengkuni_cost_tamasika\": 1,\n  \"tms_sengkuni_cost_univ\": 0,\n  \"tms_duryodana_hp\": 140,\n  \"tms_duryodana_angkara_dmg\": 45,\n  \"tms_duryodana_scale_value\": 6,\n  \"tms_duryodana_angkara_cost\": 3\n}",
+        "validation": {
+          "json_valid": true,
+          "complete": true,
+          "within_bounds": true,
+          "missing_keys": [],
+          "non_integer_keys": [],
+          "out_of_bounds_keys": [],
+          "extra_keys": []
+        },
+        "rationale_word_count": 79,
+        "lore": {
+          "feasible": true,
+          "n_satisfied": 18,
+          "violated": [],
+          "total_violation": 0.0
+        }
+      },
+      "calls": [
+        {
+          "temperature": 0.7,
+          "seed": 20260801,
+          "ok": true,
+          "wall_latency_s": 20.856301792000004,
+          "total_duration_s": 20.789164292,
+          "load_duration_s": 0.007012375,
+          "prompt_eval_count": 2079,
+          "eval_count": 515,
+          "eval_duration_s": 20.716411208,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"Satwika dominates due to excessive healing and high Arjuna damage. I reduced Yudhistira's HP and healing, while capping Arjuna's special damage to balance against Rajasika/Karna. Rajasika needs more survivability; Balarama HP and Karna HP increased, with Karna damage lowered slightly but kept above Yudhistira's base. Tamasika requires a stronger Duryodana to compete; his HP and Angkara damage rose, scaling up significantly to counter the new discard states. Costs were adjusted to reflect power levels: Arjuna remains high-cost, while Karna and Duryodana become more efficient threats.\",\n  \"stw_yudhistira_hp\": 120,\n  \"stw_yudhistira_dmg\": 35,\n  \"stw_yudhistira_dr\": 25,\n  \"stw_yudhistira_heal\": 25,\n  \"stw_yudhistira_cost_satwika\": 1,\n  \"stw_yudhistira_cost_univ\": 0,\n  \"stw_arjuna_hp\": 100,\n  \"stw_arjuna_pasupati_dmg\": 60,\n  \"stw_arjuna_pasupati_cost\": 3,\n  \"rjs_balarama_hp\": 85,\n  \"rjs_balarama_dmg\": 35,\n  \"rjs_balarama_cost\": 2,\n  \"rjs_karna_hp\": 95,\n  \"rjs_karna_dmg\": 50,\n  \"rjs_karna_recoil\": 15,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 90,\n  \"tms_sengkuni_dmg\": 30,\n  \"tms_sengkuni_mill\": 2,\n  \"tms_sengkuni_cost_tamasika\": 1,\n  \"tms_sengkuni_cost_univ\": 1,\n  \"tms_duryodana_hp\": 140,\n  \"tms_duryodana_angkara_dmg\": 45,\n  \"tms_duryodana_scale_value\": 7,\n  \"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 85,
+          "lore": {
+            "feasible": false,
+            "n_satisfied": 17,
+            "violated": [
+              "L17"
+            ],
+            "total_violation": 5.5
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260802,
+          "ok": true,
+          "wall_latency_s": 25.391019874999998,
+          "total_duration_s": 25.34911125,
+          "load_duration_s": 0.009260209,
+          "prompt_eval_count": 2079,
+          "eval_count": 512,
+          "eval_duration_s": 25.257839375,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"Satwika dominates due to excessive healing and Arjuna's damage. Reduce Yudhistira's heal significantly and lower Arjuna's attack while increasing cost to slow its tempo. Boost Rajasika: raise Balarama's health/damage and Karna's base stats, slightly reducing recoil to balance the high damage. Tamasi needs a massive overhaul: drastically reduce Duryodana's HP to meet lore constraints with Arjuna/Karna, lower Angkara damage, and cap Sengkuni's mill to 1. This shifts power from Satwika to Rajasika, creating a more triangular dynamic where no single faction overwhelms the others.\",\n  \"stw_yudhistira_hp\": 105,\n  \"stw_yudhistira_dmg\": 25,\n  \"stw_yudhistira_dr\": 15,\n  \"stw_yudhistira_heal\": 18,\n  \"stw_yudhistira_cost_satwika\": 1,\n  \"stw_yudhistira_cost_univ\": 0,\n  \"stw_arjuna_hp\": 95,\n  \"stw_arjuna_pasupati_dmg\": 45,\n  \"stw_arjuna_pasupati_cost\": 3,\n  \"rjs_balarama_hp\": 85,\n  \"rjs_balarama_dmg\": 35,\n  \"rjs_balarama_cost\": 2,\n  \"rjs_karna_hp\": 90,\n  \"rjs_karna_dmg\": 48,\n  \"rjs_karna_recoil\": 8,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 85,\n  \"tms_sengkuni_dmg\": 30,\n  \"tms_sengkuni_mill\": 1,\n  \"tms_sengkuni_cost_tamasika\": 1,\n  \"tms_sengkuni_cost_univ\": 0,\n  \"tms_duryodana_hp\": 120,\n  \"tms_duryodana_angkara_dmg\": 35,\n  \"tms_duryodana_scale_value\": 4,\n  \"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 84,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260803,
+          "ok": true,
+          "wall_latency_s": 72.34846479199999,
+          "total_duration_s": 72.316219667,
+          "load_duration_s": 0.001787,
+          "prompt_eval_count": 2079,
+          "eval_count": 411,
+          "eval_duration_s": 72.1979605,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\"rationale\":\"Satwika is overwhelmingly dominant due to high HP and damage. To balance, I will lower Satwika's stats significantly while boosting Rajasika and Tamasika. Specifically, reducing Yudhistira's HP below Arjuna's violates Lore L1, so I must keep them ordered but close. I will increase Karna's recoil and reduce his damage slightly to lower Rajasika win rate against Satwika. For Tamasika, increasing Sengkuni's mill and Duryodana's scale value will help their tempo and late-game pressure, reducing Satwika's dominance. The goal is a triangular balance where no faction wins >50% consistently.\",\"stw_yudhistira_hp\":140,\"stw_yudhistira_dmg\":25,\"stw_yudhistira_dr\":25,\"stw_yudhistira_heal\":25,\"stw_yudhistira_cost_satwika\":2,\"stw_yudhistira_cost_univ\":0,\"stw_arjuna_hp\":100,\"stw_arjuna_pasupati_dmg\":65,\"stw_arjuna_pasupati_cost\":3,\"rjs_balarama_hp\":85,\"rjs_balarama_dmg\":40,\"rjs_balarama_cost\":2,\"rjs_karna_hp\":95,\"rjs_karna_dmg\":55,\"rjs_karna_recoil\":15,\"rjs_karna_cost\":2,\"tms_sengkuni_hp\":85,\"tms_sengkuni_dmg\":35,\"tms_sengkuni_mill\":3,\"tms_sengkuni_cost_tamasika\":2,\"tms_sengkuni_cost_univ\":0,\"tms_duryodana_hp\":140,\"tms_duryodana_angkara_dmg\":45,\"tms_duryodana_scale_value\":6,\"tms_duryodana_angkara_cost\":3}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 88,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260804,
+          "ok": true,
+          "wall_latency_s": 69.350219958,
+          "total_duration_s": 69.335721458,
+          "load_duration_s": 0.003585708,
+          "prompt_eval_count": 2079,
+          "eval_count": 520,
+          "eval_duration_s": 69.053518291,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"To balance the game, I must drastically reduce Satwika's dominance. I will lower Yudhishthira's HP and healing to make him less resilient and less self-sustaining. I will increase Rajasika Karna's recoil to punish his high damage output, effectively trading raw power for survivability against himself. I will also slightly boost Duryodana's base damage and scale value to strengthen TamasiKA against the weakened Satwika. Finally, I will lower Arjuna's Pasupati damage ceiling slightly while keeping it above all other threats, ensuring a more competitive meta where no single faction (especially Satwika) can consistently win over 50% of matches.\",\n  \"stw_yudhistira_hp\": 110,\n  \"stw_yudhistira_dmg\": 30,\n  \"stw_yudhistira_dr\": 20,\n  \"stw_yudhistira_heal\": 20,\n  \"stw_yudhistira_cost_satwika\": 1,\n  \"stw_yudhistira_cost_univ\": 0,\n  \"stw_arjuna_hp\": 105,\n  \"stw_arjuna_pasupati_dmg\": 65,\n  \"stw_arjuna_pasupati_cost\": 3,\n  \"rjs_balarama_hp\": 85,\n  \"rjs_balarama_dmg\": 40,\n  \"rjs_balarama_cost\": 2,\n  \"rjs_karna_hp\": 95,\n  \"rjs_karna_dmg\": 60,\n  \"rjs_karna_recoil\": 15,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 85,\n  \"tms_sengkuni_dmg\": 30,\n  \"tms_sengkuni_mill\": 2,\n  \"tms_sengkuni_cost_tamasika\": 1,\n  \"tms_sengkuni_cost_univ\": 1,\n  \"tms_duryodana_hp\": 145,\n  \"tms_duryodana_angkara_dmg\": 48,\n  \"tms_duryodana_scale_value\": 7,\n  \"tms_duryodana_angkara_cost\": 3\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 97,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260805,
+          "ok": true,
+          "wall_latency_s": 57.83575687499999,
+          "total_duration_s": 57.815770125,
+          "load_duration_s": 0.001061458,
+          "prompt_eval_count": 2079,
+          "eval_count": 501,
+          "eval_duration_s": 57.6244765,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n\"rationale\": \"Satwika is overwhelmingly dominant (93.5% avg win rate). To balance, I significantly reduce Satwika's HP and damage output while increasing Rajasika's base stats to compete. Specifically, lowering Yudhishthira's HP and Arjuna's Pasupati damage directly addresses the 'goodness vs passion' imbalance (L16/L17) by making Satwika weaker in both metrics relative to Rajasika. I increase Karna's damage and Balarama's stats to make Rajasika more viable against TamasiKa, while ensuring Arjuna remains superior to all individual opponents per lore constraints. This shifts the meta from a Satwika lockpick to a competitive three-way struggle.\",\n\"stw_yudhistira_hp\": 105,\n\"stw_yudhistira_dmg\": 28,\n\"stw_yudhistira_dr\": 15,\n\"stw_yudhistira_heal\": 20,\n\"stw_yudhistira_cost_satwika\": 1,\n\"stw_yudhistira_cost_univ\": 0,\n\"stw_arjuna_hp\": 95,\n\"stw_arjuna_pasupati_dmg\": 62,\n\"stw_arjuna_pasupati_cost\": 3,\n\"rjs_balarama_hp\": 85,\n\"rjs_balarama_dmg\": 40,\n\"rjs_balarama_cost\": 1,\n\"rjs_karna_hp\": 95,\n\"rjs_karna_dmg\": 60,\n\"rjs_karna_recoil\": 12,\n\"rjs_karna_cost\": 2,\n\"tms_sengkuni_hp\": 85,\n\"tms_sengkuni_dmg\": 32,\n\"tms_sengkuni_mill\": 2,\n\"tms_sengkuni_cost_tamasika\": 1,\n\"tms_sengkuni_cost_univ\": 0,\n\"tms_duryodana_hp\": 135,\n\"tms_duryodana_angkara_dmg\": 45,\n\"tms_duryodana_scale_value\": 6,\n\"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 90,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260806,
+          "ok": true,
+          "wall_latency_s": 56.718204958,
+          "total_duration_s": 56.65016325,
+          "load_duration_s": 0.001361709,
+          "prompt_eval_count": 2079,
+          "eval_count": 472,
+          "eval_duration_s": 56.472859125,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n\"rationale\": \"To balance Satwika's overwhelming dominance, I will significantly reduce Yudhistira's HP and heal while increasing his damage range slightly but keeping it below Arjuna's. Rajasika needs a major buff: Karna's damage and recoil must rise to challenge Satwika, and Balarama's stats increase to ensure the faction averages higher power than Satwika. Tamasika requires modest adjustments; Duryodana's HP rises slightly to meet new benchmarks, while Sengkuni's mill remains potent but his damage is kept low to satisfy lore constraints against Duryodana.\",\n\"stw_yudhistira_hp\": 100,\n\"stw_yudhistira_dmg\": 25,\n\"stw_yudhistira_dr\": 15,\n\"stw_yudhistira_heal\": 20,\n\"stw_yudhistira_cost_satwika\": 1,\n\"stw_yudhistira_cost_univ\": 0,\n\"stw_arjuna_hp\": 95,\n\"stw_arjuna_pasupati_dmg\": 55,\n\"stw_arjuna_pasupati_cost\": 3,\n\"rjs_balarama_hp\": 85,\n\"rjs_balarama_dmg\": 40,\n\"rjs_balarama_cost\": 2,\n\"rjs_karna_hp\": 95,\n\"rjs_karna_dmg\": 60,\n\"rjs_karna_recoil\": 12,\n\"rjs_karna_cost\": 2,\n\"tms_sengkuni_hp\": 85,\n\"tms_sengkuni_dmg\": 30,\n\"tms_sengkuni_mill\": 2,\n\"tms_sengkuni_cost_tamasika\": 1,\n\"tms_sengkuni_cost_univ\": 0,\n\"tms_duryodana_hp\": 135,\n\"tms_duryodana_angkara_dmg\": 45,\n\"tms_duryodana_scale_value\": 6,\n\"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 80,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260807,
+          "ok": true,
+          "wall_latency_s": 54.88021470799998,
+          "total_duration_s": 54.789507708,
+          "load_duration_s": 0.015140208,
+          "prompt_eval_count": 2079,
+          "eval_count": 540,
+          "eval_duration_s": 54.564600125,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"To balance the extreme Satwika dominance, Yudhistira's HP is lowered to 110 while Arjuna's damage is capped at 60, ensuring L4 holds against Karna and Balarama simultaneously. Rajasika strength is increased: Balarama damage rises to 45, and Karna's damage increases to 55 with reduced recoil to 8, narrowing the gap against Satwika. Tamasika aggression is amplified: Duryodana's Angkara damage jumps to 50 and scale value to 8, while Sengkuni's mill ensures board control. These adjustments raise Rajasika and Tamasika win rates significantly while slightly reducing Satwika's overwhelming advantage, aiming for a ~34% win rate per faction.\",\n  \"stw_yudhistira_hp\": 110,\n  \"stw_yudhistira_dmg\": 25,\n  \"stw_yudhistira_dr\": 15,\n  \"stw_yudhistira_heal\": 20,\n  \"stw_yudhistira_cost_satwika\": 1,\n  \"stw_yudhistira_cost_univ\": 1,\n  \"stw_arjuna_hp\": 105,\n  \"stw_arjuna_pasupati_dmg\": 60,\n  \"stw_arjuna_pasupati_cost\": 3,\n  \"rjs_balarama_hp\": 75,\n  \"rjs_balarama_dmg\": 45,\n  \"rjs_balarama_cost\": 2,\n  \"rjs_karna_hp\": 95,\n  \"rjs_karna_dmg\": 55,\n  \"rjs_karna_recoil\": 8,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 85,\n  \"tms_sengkuni_dmg\": 30,\n  \"tms_sengkuni_mill\": 2,\n  \"tms_sengkuni_cost_tamasika\": 1,\n  \"tms_sengkuni_cost_univ\": 1,\n  \"tms_duryodana_hp\": 145,\n  \"tms_duryodana_angkara_dmg\": 50,\n  \"tms_duryodana_scale_value\": 8,\n  \"tms_duryodana_angkara_cost\": 3\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 96,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260808,
+          "ok": true,
+          "wall_latency_s": 47.324779041,
+          "total_duration_s": 47.284136292,
+          "load_duration_s": 0.008091459,
+          "prompt_eval_count": 2079,
+          "eval_count": 529,
+          "eval_duration_s": 47.105120542,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"Satwika is overwhelmingly dominant due to high HP and damage. To balance, I will reduce Satwika's stats while slightly increasing Rajasika and Tamasika parameters. Specifically, lowering Yudhishthira's HP and Arjuna's damage weakens the Satwika duo. Increasing Karna's recoil and Balarama's damage helps Rajasika counter Karna better against Tamasika, improving their win rate. Raising Sengkuni's mill slightly aids Tamasika's control. These adjustments aim to bring all factions closer to a 33% average win rate by reducing the 'goodness' advantage of Satwika without breaking lore constraints regarding Arjuna's supremacy or Karna's fragility.\",\n  \"stw_yudhistira_hp\": 120,\n  \"stw_yudhistira_dmg\": 25,\n  \"stw_yudhistira_dr\": 15,\n  \"stw_yudhistira_heal\": 20,\n  \"stw_yudhistira_cost_satwika\": 1,\n  \"stw_yudhistira_cost_univ\": 0,\n  \"stw_arjuna_hp\": 105,\n  \"stw_arjuna_pasupati_dmg\": 60,\n  \"stw_arjuna_pasupati_cost\": 3,\n  \"rjs_balarama_hp\": 75,\n  \"rjs_balarama_dmg\": 38,\n  \"rjs_balarama_cost\": 1,\n  \"rjs_karna_hp\": 90,\n  \"rjs_karna_dmg\": 62,\n  \"rjs_karna_recoil\": 15,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 85,\n  \"tms_sengkuni_dmg\": 30,\n  \"tms_sengkuni_mill\": 2,\n  \"tms_sengkuni_cost_tamasika\": 1,\n  \"tms_sengkuni_cost_univ\": 0,\n  \"tms_duryodana_hp\": 140,\n  \"tms_duryodana_angkara_dmg\": 42,\n  \"tms_duryodana_scale_value\": 6,\n  \"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 90,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260809,
+          "ok": true,
+          "wall_latency_s": 60.00469316599998,
+          "total_duration_s": 59.980110042,
+          "load_duration_s": 0.000945167,
+          "prompt_eval_count": 2079,
+          "eval_count": 488,
+          "eval_duration_s": 59.794914958,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n\"rationale\": \"Satwika dominates due to Arjuna's high burst and low cost. To balance, I reduce Satwika HP and damage slightly while increasing Rajasika Karna's recoil (self-damage risk) and Balarama's damage to close the gap against Satwika. Tamasi\u0643\u0627 gains Sengkuni mill value and Duryodana scale to counter Rajasika's aggression. Duryodana's HP is lowered slightly relative to Arjuna but remains above Karna, satisfying lore while reducing his raw survivability advantage. Costs are adjusted to equalize tempo: Satwika becomes slower, Rajasika faster, Tamasi\u0643\u0627 mixed.\",\n\"stw_yudhistira_hp\": 110,\n\"stw_yudhistira_dmg\": 35,\n\"stw_yudhistira_dr\": 25,\n\"stw_yudhistira_heal\": 25,\n\"stw_yudhistira_cost_satwika\": 2,\n\"stw_yudhistira_cost_univ\": 0,\n\"stw_arjuna_hp\": 105,\n\"stw_arjuna_pasupati_dmg\": 60,\n\"stw_arjuna_pasupati_cost\": 3,\n\"rjs_balarama_hp\": 75,\n\"rjs_balarama_dmg\": 40,\n\"rjs_balarama_cost\": 2,\n\"rjs_karna_hp\": 95,\n\"rjs_karna_dmg\": 62,\n\"rjs_karna_recoil\": 15,\n\"rjs_karna_cost\": 1,\n\"tms_sengkuni_hp\": 85,\n\"tms_sengkuni_dmg\": 30,\n\"tms_sengkuni_mill\": 3,\n\"tms_sengkuni_cost_tamasika\": 2,\n\"tms_sengkuni_cost_univ\": 1,\n\"tms_duryodana_hp\": 135,\n\"tms_duryodana_angkara_dmg\": 45,\n\"tms_duryodana_scale_value\": 6,\n\"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 80,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260810,
+          "ok": true,
+          "wall_latency_s": 50.06802333399992,
+          "total_duration_s": 50.053212125,
+          "load_duration_s": 0.001412541,
+          "prompt_eval_count": 2079,
+          "eval_count": 482,
+          "eval_duration_s": 49.662251875,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n\"rationale\": \"Satwika is overwhelmingly dominant due to high HP and damage efficiency. To balance, I reduce Satwika's HP pool and Arjuna's base cost while increasing Rajasika's Karna recoil and Balarama's damage to improve their tempo and survivability against Satwika. TamasiKA's Sengkuni mill value is lowered slightly to reduce board control pressure, while Duryodana's scale value is reduced to curb late-game snowballing against Rajasika. These shifts aim to bring win rates closer to 33% per matchup by weakening the dominant faction and strengthening the underdogs without violating lore constraints.\",\n\"stw_yudhistira_hp\": 120,\n\"stw_yudhistira_dmg\": 25,\n\"stw_yudhistira_dr\": 20,\n\"stw_yudhistira_heal\": 20,\n\"stw_yudhistira_cost_satwika\": 2,\n\"stw_yudhistira_cost_univ\": 1,\n\"stw_arjuna_hp\": 110,\n\"stw_arjuna_pasupati_dmg\": 65,\n\"stw_arjuna_pasupati_cost\": 3,\n\"rjs_balarama_hp\": 85,\n\"rjs_balarama_dmg\": 40,\n\"rjs_balarama_cost\": 2,\n\"rjs_karna_hp\": 95,\n\"rjs_karna_dmg\": 60,\n\"rjs_karna_recoil\": 15,\n\"rjs_karna_cost\": 2,\n\"tms_sengkuni_hp\": 90,\n\"tms_sengkuni_dmg\": 30,\n\"tms_sengkuni_mill\": 2,\n\"tms_sengkuni_cost_tamasika\": 1,\n\"tms_sengkuni_cost_univ\": 1,\n\"tms_duryodana_hp\": 140,\n\"tms_duryodana_angkara_dmg\": 45,\n\"tms_duryodana_scale_value\": 4,\n\"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 87,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260811,
+          "ok": true,
+          "wall_latency_s": 47.88293241699989,
+          "total_duration_s": 47.863052375,
+          "load_duration_s": 0.000492917,
+          "prompt_eval_count": 2079,
+          "eval_count": 491,
+          "eval_duration_s": 47.705085917,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n\"rationale\": \"Satwika is overwhelmingly dominant (93.5% avg win rate), so I must weaken their characters and boost RajasiKA/TamasiKA. Specifically, Arjuna's damage and Yudhishthira's survivability will be capped within lore limits to reduce Satwika's power spike. Karna's recoil and Balarama's stats will be increased to make RajasiKA more threatening. Duryodana's scale value and Sengkuni's mill are adjusted to elevate TamasiKA from a mid-tier option to a competitive force, aiming for ~33% average win rates across all factions while strictly adhering to all 18 lore constraints.\",\n\"stw_yudhistira_hp\": 120,\n\"stw_yudhistira_dmg\": 25,\n\"stw_yudhistira_dr\": 20,\n\"stw_yudhistira_heal\": 20,\n\"stw_yudhistira_cost_satwika\": 2,\n\"stw_yudhistira_cost_univ\": 1,\n\"stw_arjuna_hp\": 115,\n\"stw_arjuna_pasupati_dmg\": 60,\n\"stw_arjuna_pasupati_cost\": 3,\n\"rjs_balarama_hp\": 80,\n\"rjs_balarama_dmg\": 35,\n\"rjs_balarama_cost\": 2,\n\"rjs_karna_hp\": 95,\n\"rjs_karna_dmg\": 60,\n\"rjs_karna_recoil\": 15,\n\"rjs_karna_cost\": 2,\n\"tms_sengkuni_hp\": 85,\n\"tms_sengkuni_dmg\": 35,\n\"tms_sengkuni_mill\": 2,\n\"tms_sengkuni_cost_tamasika\": 2,\n\"tms_sengkuni_cost_univ\": 1,\n\"tms_duryodana_hp\": 140,\n\"tms_duryodana_angkara_dmg\": 45,\n\"tms_duryodana_scale_value\": 6,\n\"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 83,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260812,
+          "ok": true,
+          "wall_latency_s": 43.09331216599992,
+          "total_duration_s": 43.073333167,
+          "load_duration_s": 0.000819042,
+          "prompt_eval_count": 2079,
+          "eval_count": 474,
+          "eval_duration_s": 42.914487583,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n\"rationale\": \"To balance the Satwika dominance, I reduce Yudhishthira's HP and healing while slightly increasing Arjuna's cost to slow their tempo. Rajasika needs significant damage boosts to Karna and Balarama to compete with Satwika's high defense. Tamasika requires higher base damage for Duryodana and increased scaling to make the discard mechanic impactful, while keeping Sengkuni within lore limits. This shifts power from pure defense (Satwika) to offensive pressure (Rajasika/Tamasika), aiming for a 33% win rate per faction.\",\n\"stw_yudhistira_hp\": 120,\n\"stw_yudhistira_dmg\": 25,\n\"stw_yudhistira_dr\": 15,\n\"stw_yudhistira_heal\": 20,\n\"stw_yudhistira_cost_satwika\": 2,\n\"stw_yudhistira_cost_univ\": 0,\n\"stw_arjuna_hp\": 100,\n\"stw_arjuna_pasupati_dmg\": 60,\n\"stw_arjuna_pasupati_cost\": 3,\n\"rjs_balarama_hp\": 85,\n\"rjs_balarama_dmg\": 42,\n\"rjs_balarama_cost\": 2,\n\"rjs_karna_hp\": 95,\n\"rjs_karna_dmg\": 62,\n\"rjs_karna_recoil\": 12,\n\"rjs_karna_cost\": 2,\n\"tms_sengkuni_hp\": 90,\n\"tms_sengkuni_dmg\": 38,\n\"tms_sengkuni_mill\": 2,\n\"tms_sengkuni_cost_tamasika\": 1,\n\"tms_sengkuni_cost_univ\": 0,\n\"tms_duryodana_hp\": 135,\n\"tms_duryodana_angkara_dmg\": 48,\n\"tms_duryodana_scale_value\": 6,\n\"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 76,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260813,
+          "ok": true,
+          "wall_latency_s": 44.70031825000001,
+          "total_duration_s": 44.685073,
+          "load_duration_s": 0.000537625,
+          "prompt_eval_count": 2079,
+          "eval_count": 490,
+          "eval_duration_s": 44.518132708,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n\"rationale\": \"To balance the extreme Satwika dominance, I reduce Yudhishthira's HP and damage significantly to lower his overall threat while keeping Arjuna strong enough for lore constraints (L1, L4). This shifts the average Satwika stats down, improving Rajasika win rates. For TamasiKA, I increase Duryodana's HP and Angkara damage to counter Satwika's high defense, and boost Sengkuni's mill for better control against Rajasika. Karna's recoil is lowered slightly to prevent early game wipeouts, aiding his consistency. These adjustments aim to create a Rock-Paper-Scissors dynamic where no single faction dominates.\",\n\"stw_yudhistira_hp\": 105,\n\"stw_yudhistira_dmg\": 25,\n\"stw_yudhistira_dr\": 15,\n\"stw_yudhistira_heal\": 20,\n\"stw_yudhistira_cost_satwika\": 1,\n\"stw_yudhistira_cost_univ\": 1,\n\"stw_arjuna_hp\": 95,\n\"stw_arjuna_pasupati_dmg\": 65,\n\"stw_arjuna_pasupati_cost\": 3,\n\"rjs_balarama_hp\": 70,\n\"rjs_balarama_dmg\": 30,\n\"rjs_balarama_cost\": 1,\n\"rjs_karna_hp\": 80,\n\"rjs_karna_dmg\": 55,\n\"rjs_karna_recoil\": 8,\n\"rjs_karna_cost\": 2,\n\"tms_sengkuni_hp\": 85,\n\"tms_sengkuni_dmg\": 30,\n\"tms_sengkuni_mill\": 2,\n\"tms_sengkuni_cost_tamasika\": 1,\n\"tms_sengkuni_cost_univ\": 1,\n\"tms_duryodana_hp\": 125,\n\"tms_duryodana_angkara_dmg\": 40,\n\"tms_duryodana_scale_value\": 6,\n\"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 88,
+          "lore": {
+            "feasible": false,
+            "n_satisfied": 17,
+            "violated": [
+              "L17"
+            ],
+            "total_violation": 3.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260814,
+          "ok": true,
+          "wall_latency_s": 52.414814500000034,
+          "total_duration_s": 52.396992875,
+          "load_duration_s": 0.000471375,
+          "prompt_eval_count": 2079,
+          "eval_count": 517,
+          "eval_duration_s": 52.244758,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"Satwika is overwhelmingly dominant due to high HP and healing. To balance, I reduce Yudhishthira's HP and Heal while slightly increasing Rajasika Karna's damage and Balarama's stats to raise their win rate against Satwika. Tamasi gains durability via Sengkuni HP and Duryodana HP, reducing its loss rate to Satwika. Arjuna's cost remains capped at 3 per lore, but his raw damage is lowered slightly to prevent trivializing Rajasika threats, ensuring L4 still holds with the new max Rajasika/Tamasi damage. This shifts win rates closer to 33% for each faction.\",\n  \"stw_yudhistira_hp\": 120,\n  \"stw_yudhistira_dmg\": 25,\n  \"stw_yudhistira_dr\": 20,\n  \"stw_yudhistira_heal\": 20,\n  \"stw_yudhistira_cost_satwika\": 1,\n  \"stw_yudhistira_cost_univ\": 0,\n  \"stw_arjuna_hp\": 115,\n  \"stw_arjuna_pasupati_dmg\": 65,\n  \"stw_arjuna_pasupati_cost\": 3,\n  \"rjs_balarama_hp\": 85,\n  \"rjs_balarama_dmg\": 40,\n  \"rjs_balarama_cost\": 2,\n  \"rjs_karna_hp\": 95,\n  \"rjs_karna_dmg\": 60,\n  \"rjs_karna_recoil\": 10,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 95,\n  \"tms_sengkuni_dmg\": 38,\n  \"tms_sengkuni_mill\": 3,\n  \"tms_sengkuni_cost_tamasika\": 1,\n  \"tms_sengkuni_cost_univ\": 0,\n  \"tms_duryodana_hp\": 145,\n  \"tms_duryodana_angkara_dmg\": 48,\n  \"tms_duryodana_scale_value\": 6,\n  \"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 89,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260815,
+          "ok": true,
+          "wall_latency_s": 39.33627862499998,
+          "total_duration_s": 39.326040916,
+          "load_duration_s": 0.000534791,
+          "prompt_eval_count": 2079,
+          "eval_count": 444,
+          "eval_duration_s": 39.138016583,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n\"rationale\": \"Satwika is overwhelmingly dominant due to Yudhistira's high HP and Arjuna's massive damage. To balance, I reduce Satwika's stats significantly while boosting RajasiKA's Karna and Balarama to compete. Tamasika's Sengkuni needs higher mill potential, and Duryodana's base damage must rise to counter the passive scaling mechanic, reducing his reliance on discard pile manipulation. This shifts win rates toward parity.\",\n\"stw_yudhistira_hp\": 105,\n\"stw_yudhistira_dmg\": 28,\n\"stw_yudhistira_dr\": 18,\n\"stw_yudhistira_heal\": 22,\n\"stw_yudhistira_cost_satwika\": 1,\n\"stw_yudhistira_cost_univ\": 0,\n\"stw_arjuna_hp\": 95,\n\"stw_arjuna_pasupati_dmg\": 58,\n\"stw_arjuna_pasupati_cost\": 3,\n\"rjs_balarama_hp\": 75,\n\"rjs_balarama_dmg\": 38,\n\"rjs_balarama_cost\": 1,\n\"rjs_karna_hp\": 92,\n\"rjs_karna_dmg\": 55,\n\"rjs_karna_recoil\": 12,\n\"rjs_karna_cost\": 2,\n\"tms_sengkuni_hp\": 85,\n\"tms_sengkuni_dmg\": 32,\n\"tms_sengkuni_mill\": 3,\n\"tms_sengkuni_cost_tamasika\": 1,\n\"tms_sengkuni_cost_univ\": 1,\n\"tms_duryodana_hp\": 125,\n\"tms_duryodana_angkara_dmg\": 48,\n\"tms_duryodana_scale_value\": 6,\n\"tms_duryodana_angkara_cost\": 3\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 59,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260816,
+          "ok": true,
+          "wall_latency_s": 49.65054570799998,
+          "total_duration_s": 49.635078333,
+          "load_duration_s": 0.001175958,
+          "prompt_eval_count": 2079,
+          "eval_count": 519,
+          "eval_duration_s": 49.442220084,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"Satwika is overwhelmingly dominant due to low costs and high base stats. To balance, I increased Satwika's energy costs (Yudhistira universal cost to 1, Arjuna Pasupati to 3) and slightly reduced their HP pool while keeping Lore L16/L17 satisfied by lowering Rajasika stats more aggressively. Tamasika needs a slight boost: Sengkuni damage up, Duryodana Angkara base damage increased to compete with Satwika's raw power, and recoil lowered for Karna to reduce self-haste. This narrows the win rate gap from >90% to ~35-40% across all matchups.\",\n  \"stw_yudhistira_hp\": 125,\n  \"stw_yudhistira_dmg\": 28,\n  \"stw_yudhistira_dr\": 22,\n  \"stw_yudhistira_heal\": 22,\n  \"stw_yudhistira_cost_satwika\": 1,\n  \"stw_yudhistira_cost_univ\": 1,\n  \"stw_arjuna_hp\": 115,\n  \"stw_arjuna_pasupati_dmg\": 60,\n  \"stw_arjuna_pasupati_cost\": 3,\n  \"rjs_balarama_hp\": 75,\n  \"rjs_balarama_dmg\": 28,\n  \"rjs_balarama_cost\": 1,\n  \"rjs_karna_hp\": 95,\n  \"rjs_karna_dmg\": 55,\n  \"rjs_karna_recoil\": 8,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 90,\n  \"tms_sengkuni_dmg\": 32,\n  \"tms_sengkuni_mill\": 2,\n  \"tms_sengkuni_cost_tamasika\": 1,\n  \"tms_sengkuni_cost_univ\": 1,\n  \"tms_duryodana_hp\": 140,\n  \"tms_duryodana_angkara_dmg\": 45,\n  \"tms_duryodana_scale_value\": 6,\n  \"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 85,
+          "lore": {
+            "feasible": false,
+            "n_satisfied": 17,
+            "violated": [
+              "L17"
+            ],
+            "total_violation": 3.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260817,
+          "ok": true,
+          "wall_latency_s": 45.794555833000004,
+          "total_duration_s": 45.779699042,
+          "load_duration_s": 0.000639958,
+          "prompt_eval_count": 2079,
+          "eval_count": 483,
+          "eval_duration_s": 45.566350541,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"Satwika dominates due to high base stats and low costs. To balance, I reduce Yudhistira's HP and Arjuna's damage slightly while increasing Rajasika's Karna damage and Balarama survivability to close the gap. Tamasika needs more defensive synergy; Sengkuni's mill is increased, and Duryodana's scale value is boosted but kept within range. Costs for Satwika are raised slightly to slow their tempo, ensuring no single faction can consistently overwhelm others.\",\n  \"stw_yudhistira_hp\": 120,\n  \"stw_yudhistira_dmg\": 35,\n  \"stw_yudhistira_dr\": 25,\n  \"stw_yudhistira_heal\": 25,\n  \"stw_yudhistira_cost_satwika\": 2,\n  \"stw_yudhistira_cost_univ\": 0,\n  \"stw_arjuna_hp\": 115,\n  \"stw_arjuna_pasupati_dmg\": 65,\n  \"stw_arjuna_pasupati_cost\": 3,\n  \"rjs_balarama_hp\": 80,\n  \"rjs_balarama_dmg\": 42,\n  \"rjs_balarama_cost\": 2,\n  \"rjs_karna_hp\": 105,\n  \"rjs_karna_dmg\": 60,\n  \"rjs_karna_recoil\": 12,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 95,\n  \"tms_sengkuni_dmg\": 38,\n  \"tms_sengkuni_mill\": 3,\n  \"tms_sengkuni_cost_tamasika\": 2,\n  \"tms_sengkuni_cost_univ\": 1,\n  \"tms_duryodana_hp\": 140,\n  \"tms_duryodana_angkara_dmg\": 45,\n  \"tms_duryodana_scale_value\": 6,\n  \"tms_duryodana_angkara_cost\": 3\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 69,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260818,
+          "ok": true,
+          "wall_latency_s": 47.55009183300001,
+          "total_duration_s": 47.505051417,
+          "load_duration_s": 0.000703084,
+          "prompt_eval_count": 2079,
+          "eval_count": 474,
+          "eval_duration_s": 47.274897125,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n\"rationale\": \"Satwika is overwhelmingly dominant due to Arjuna's high stats and low cost. To balance, I reduced Arjuna's damage and HP slightly, increased his attack cost to slow tempo, and boosted Yudhishthira's healing to sustain the Satwika duo against burst damage. Rajasika (Karna) needs more survivability and raw damage output to compete with Satwika, while Tamasika requires higher mill and Duryodana's base damage to close the gap against both. These shifts aim to equalize win rates around 33% for each matchup.\",\n\"stw_yudhistira_hp\": 125,\n\"stw_yudhistira_dmg\": 25,\n\"stw_yudhistira_dr\": 20,\n\"stw_yudhistira_heal\": 35,\n\"stw_yudhistira_cost_satwika\": 2,\n\"stw_yudhistira_cost_univ\": 1,\n\"stw_arjuna_hp\": 110,\n\"stw_arjuna_pasupati_dmg\": 45,\n\"stw_arjuna_pasupati_cost\": 3,\n\"rjs_balarama_hp\": 75,\n\"rjs_balarama_dmg\": 30,\n\"rjs_balarama_cost\": 2,\n\"rjs_karna_hp\": 95,\n\"rjs_karna_dmg\": 55,\n\"rjs_karna_recoil\": 12,\n\"rjs_karna_cost\": 2,\n\"tms_sengkuni_hp\": 85,\n\"tms_sengkuni_dmg\": 30,\n\"tms_sengkuni_mill\": 3,\n\"tms_sengkuni_cost_tamasika\": 2,\n\"tms_sengkuni_cost_univ\": 1,\n\"tms_duryodana_hp\": 140,\n\"tms_duryodana_angkara_dmg\": 45,\n\"tms_duryodana_scale_value\": 6,\n\"tms_duryodana_angkara_cost\": 3\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 80,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260819,
+          "ok": true,
+          "wall_latency_s": 49.73112974999992,
+          "total_duration_s": 49.649109417,
+          "load_duration_s": 0.002960334,
+          "prompt_eval_count": 2079,
+          "eval_count": 473,
+          "eval_duration_s": 49.423325208,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"To balance the extreme Satwika dominance, I reduce Yudhishthira's HP and Arjuna's base damage while slightly increasing Rajasika stats to narrow the gap. Karna's recoil is lowered to prevent one-turn wipes. Tamasika Sengkuni's mill is increased to punish Rajasika aggression more effectively, and Duryodana's Angkara scale value is adjusted to ensure consistency without breaking lore constraints regarding relative power levels between factions.\",\n  \"stw_yudhistira_hp\": 120,\n  \"stw_yudhistira_dmg\": 35,\n  \"stw_yudhistira_dr\": 20,\n  \"stw_yudhistira_heal\": 20,\n  \"stw_yudhistira_cost_satwika\": 1,\n  \"stw_yudhistira_cost_univ\": 1,\n  \"stw_arjuna_hp\": 115,\n  \"stw_arjuna_pasupati_dmg\": 50,\n  \"stw_arjuna_pasupati_cost\": 3,\n  \"rjs_balarama_hp\": 75,\n  \"rjs_balarama_dmg\": 30,\n  \"rjs_balarama_cost\": 1,\n  \"rjs_karna_hp\": 95,\n  \"rjs_karna_dmg\": 55,\n  \"rjs_karna_recoil\": 8,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 90,\n  \"tms_sengkuni_dmg\": 30,\n  \"tms_sengkuni_mill\": 3,\n  \"tms_sengkuni_cost_tamasika\": 1,\n  \"tms_sengkuni_cost_univ\": 1,\n  \"tms_duryodana_hp\": 135,\n  \"tms_duryodana_angkara_dmg\": 40,\n  \"tms_duryodana_scale_value\": 5,\n  \"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 62,
+          "lore": {
+            "feasible": false,
+            "n_satisfied": 17,
+            "violated": [
+              "L17"
+            ],
+            "total_violation": 0.5
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260820,
+          "ok": true,
+          "wall_latency_s": 48.911340207999956,
+          "total_duration_s": 48.821163292,
+          "load_duration_s": 0.0131775,
+          "prompt_eval_count": 2079,
+          "eval_count": 520,
+          "eval_duration_s": 48.65420675,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"Satwika dominates due to high HP and damage relative to costs; Rajasika lacks sufficient burst efficiency. To balance: reduce Satwika's defensive/attack stats (Yudhistira HP, Arjuna Dmg) slightly while keeping lore constraints (L1, L2, L4). Increase Rajasika's Karna damage and Balarama damage to match Satwika's output, and lower Recoil to reduce self-damage risk. Boost Tamasika's Mill and Scale Value to make their control strategy more threatening against high-HP Satwika. Ensure mean HP shifts slightly toward Rajasika to satisfy L16 without breaking L8/L9/L14.\",\n  \"stw_yudhistira_hp\": 120,\n  \"stw_yudhistira_dmg\": 25,\n  \"stw_yudhistira_dr\": 20,\n  \"stw_yudhistira_heal\": 20,\n  \"stw_yudhistira_cost_satwika\": 1,\n  \"stw_yudhistira_cost_univ\": 1,\n  \"stw_arjuna_hp\": 110,\n  \"stw_arjuna_pasupati_dmg\": 55,\n  \"stw_arjuna_pasupati_cost\": 3,\n  \"rjs_balarama_hp\": 75,\n  \"rjs_balarama_dmg\": 38,\n  \"rjs_balarama_cost\": 2,\n  \"rjs_karna_hp\": 90,\n  \"rjs_karna_dmg\": 62,\n  \"rjs_karna_recoil\": 8,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 95,\n  \"tms_sengkuni_dmg\": 35,\n  \"tms_sengkuni_mill\": 3,\n  \"tms_sengkuni_cost_tamasika\": 1,\n  \"tms_sengkuni_cost_univ\": 1,\n  \"tms_duryodana_hp\": 125,\n  \"tms_duryodana_angkara_dmg\": 45,\n  \"tms_duryodana_scale_value\": 6,\n  \"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 81,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        }
+      ],
+      "determinism_calls": [
+        {
+          "temperature": 0.0,
+          "seed": 20260801,
+          "ok": true,
+          "wall_latency_s": 46.43552375000013,
+          "total_duration_s": 46.401960209,
+          "load_duration_s": 0.007190042,
+          "prompt_eval_count": 2079,
+          "eval_count": 475,
+          "eval_duration_s": 46.23961725,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"Satwika is overwhelmingly dominant due to high HP and damage. To balance, I reduce Yudhistira's HP and Arjuna's base cost/damage slightly while increasing Rajasika's Karna recoil and Balarama damage to make them more threatening. Tamasika gains a slight HP boost and Duryodana's scale value to improve their late-game consistency against Satwika. These shifts aim to bring win rates closer to 33% per faction.\",\n  \"stw_yudhistira_hp\": 120,\n  \"stw_yudhistira_dmg\": 25,\n  \"stw_yudhistira_dr\": 20,\n  \"stw_yudhistira_heal\": 20,\n  \"stw_yudhistira_cost_satwika\": 1,\n  \"stw_yudhistira_cost_univ\": 1,\n  \"stw_arjuna_hp\": 110,\n  \"stw_arjuna_pasupati_dmg\": 50,\n  \"stw_arjuna_pasupati_cost\": 3,\n  \"rjs_balarama_hp\": 75,\n  \"rjs_balarama_dmg\": 40,\n  \"rjs_balarama_cost\": 1,\n  \"rjs_karna_hp\": 95,\n  \"rjs_karna_dmg\": 60,\n  \"rjs_karna_recoil\": 12,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 85,\n  \"tms_sengkuni_dmg\": 35,\n  \"tms_sengkuni_mill\": 2,\n  \"tms_sengkuni_cost_tamasika\": 1,\n  \"tms_sengkuni_cost_univ\": 1,\n  \"tms_duryodana_hp\": 130,\n  \"tms_duryodana_angkara_dmg\": 45,\n  \"tms_duryodana_scale_value\": 6,\n  \"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 63,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.0,
+          "seed": 20260801,
+          "ok": true,
+          "wall_latency_s": 59.39862166700004,
+          "total_duration_s": 59.377186792,
+          "load_duration_s": 0.001832084,
+          "prompt_eval_count": 2079,
+          "eval_count": 475,
+          "eval_duration_s": 59.2202925,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"Satwika is overwhelmingly dominant due to high HP and damage. To balance, I reduce Yudhistira's HP and Arjuna's base cost/damage slightly while increasing Rajasika's Karna recoil and Balarama damage to make them more threatening. Tamasika gains a slight HP boost and Duryodana's scale value to improve their late-game consistency against Satwika. These shifts aim to bring win rates closer to 33% per faction.\",\n  \"stw_yudhistira_hp\": 120,\n  \"stw_yudhistira_dmg\": 25,\n  \"stw_yudhistira_dr\": 20,\n  \"stw_yudhistira_heal\": 20,\n  \"stw_yudhistira_cost_satwika\": 1,\n  \"stw_yudhistira_cost_univ\": 1,\n  \"stw_arjuna_hp\": 110,\n  \"stw_arjuna_pasupati_dmg\": 50,\n  \"stw_arjuna_pasupati_cost\": 3,\n  \"rjs_balarama_hp\": 75,\n  \"rjs_balarama_dmg\": 40,\n  \"rjs_balarama_cost\": 1,\n  \"rjs_karna_hp\": 95,\n  \"rjs_karna_dmg\": 60,\n  \"rjs_karna_recoil\": 12,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 85,\n  \"tms_sengkuni_dmg\": 35,\n  \"tms_sengkuni_mill\": 2,\n  \"tms_sengkuni_cost_tamasika\": 1,\n  \"tms_sengkuni_cost_univ\": 1,\n  \"tms_duryodana_hp\": 130,\n  \"tms_duryodana_angkara_dmg\": 45,\n  \"tms_duryodana_scale_value\": 6,\n  \"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 63,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.0,
+          "seed": 20260801,
+          "ok": true,
+          "wall_latency_s": 55.31839741700014,
+          "total_duration_s": 55.286590792,
+          "load_duration_s": 0.001304333,
+          "prompt_eval_count": 2079,
+          "eval_count": 475,
+          "eval_duration_s": 54.881464541,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"Satwika is overwhelmingly dominant due to high HP and damage. To balance, I reduce Yudhistira's HP and Arjuna's base cost/damage slightly while increasing Rajasika's Karna recoil and Balarama damage to make them more threatening. Tamasika gains a slight HP boost and Duryodana's scale value to improve their late-game consistency against Satwika. These shifts aim to bring win rates closer to 33% per faction.\",\n  \"stw_yudhistira_hp\": 120,\n  \"stw_yudhistira_dmg\": 25,\n  \"stw_yudhistira_dr\": 20,\n  \"stw_yudhistira_heal\": 20,\n  \"stw_yudhistira_cost_satwika\": 1,\n  \"stw_yudhistira_cost_univ\": 1,\n  \"stw_arjuna_hp\": 110,\n  \"stw_arjuna_pasupati_dmg\": 50,\n  \"stw_arjuna_pasupati_cost\": 3,\n  \"rjs_balarama_hp\": 75,\n  \"rjs_balarama_dmg\": 40,\n  \"rjs_balarama_cost\": 1,\n  \"rjs_karna_hp\": 95,\n  \"rjs_karna_dmg\": 60,\n  \"rjs_karna_recoil\": 12,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 85,\n  \"tms_sengkuni_dmg\": 35,\n  \"tms_sengkuni_mill\": 2,\n  \"tms_sengkuni_cost_tamasika\": 1,\n  \"tms_sengkuni_cost_univ\": 1,\n  \"tms_duryodana_hp\": 130,\n  \"tms_duryodana_angkara_dmg\": 45,\n  \"tms_duryodana_scale_value\": 6,\n  \"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 63,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.0,
+          "seed": 20260801,
+          "ok": true,
+          "wall_latency_s": 37.97144133400002,
+          "total_duration_s": 37.957460292,
+          "load_duration_s": 0.001676542,
+          "prompt_eval_count": 2079,
+          "eval_count": 475,
+          "eval_duration_s": 37.585097666,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"Satwika is overwhelmingly dominant due to high HP and damage. To balance, I reduce Yudhistira's HP and Arjuna's base cost/damage slightly while increasing Rajasika's Karna recoil and Balarama damage to make them more threatening. Tamasika gains a slight HP boost and Duryodana's scale value to improve their late-game consistency against Satwika. These shifts aim to bring win rates closer to 33% per faction.\",\n  \"stw_yudhistira_hp\": 120,\n  \"stw_yudhistira_dmg\": 25,\n  \"stw_yudhistira_dr\": 20,\n  \"stw_yudhistira_heal\": 20,\n  \"stw_yudhistira_cost_satwika\": 1,\n  \"stw_yudhistira_cost_univ\": 1,\n  \"stw_arjuna_hp\": 115,\n  \"stw_arjuna_pasupati_dmg\": 60,\n  \"stw_arjuna_pasupati_cost\": 3,\n  \"rjs_balarama_hp\": 75,\n  \"rjs_balarama_dmg\": 40,\n  \"rjs_balarama_cost\": 1,\n  \"rjs_karna_hp\": 95,\n  \"rjs_karna_dmg\": 60,\n  \"rjs_karna_recoil\": 12,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 85,\n  \"tms_sengkuni_dmg\": 35,\n  \"tms_sengkuni_mill\": 2,\n  \"tms_sengkuni_cost_tamasika\": 1,\n  \"tms_sengkuni_cost_univ\": 1,\n  \"tms_duryodana_hp\": 130,\n  \"tms_duryodana_angkara_dmg\": 45,\n  \"tms_duryodana_scale_value\": 6,\n  \"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 63,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.0,
+          "seed": 20260801,
+          "ok": true,
+          "wall_latency_s": 57.74301125000011,
+          "total_duration_s": 57.713236625,
+          "load_duration_s": 0.000861334,
+          "prompt_eval_count": 2079,
+          "eval_count": 475,
+          "eval_duration_s": 57.535401875,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"Satwika is overwhelmingly dominant due to high HP and damage. To balance, I reduce Yudhistira's HP and Arjuna's base cost/damage slightly while increasing Rajasika's Karna recoil and Balarama damage to make them more threatening. Tamasika gains a slight HP boost and Duryodana's scale value to improve their late-game consistency against Satwika. These shifts aim to bring win rates closer to 33% per faction.\",\n  \"stw_yudhistira_hp\": 120,\n  \"stw_yudhistira_dmg\": 25,\n  \"stw_yudhistira_dr\": 20,\n  \"stw_yudhistira_heal\": 20,\n  \"stw_yudhistira_cost_satwika\": 1,\n  \"stw_yudhistira_cost_univ\": 1,\n  \"stw_arjuna_hp\": 110,\n  \"stw_arjuna_pasupati_dmg\": 50,\n  \"stw_arjuna_pasupati_cost\": 3,\n  \"rjs_balarama_hp\": 75,\n  \"rjs_balarama_dmg\": 40,\n  \"rjs_balarama_cost\": 1,\n  \"rjs_karna_hp\": 95,\n  \"rjs_karna_dmg\": 60,\n  \"rjs_karna_recoil\": 12,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 85,\n  \"tms_sengkuni_dmg\": 35,\n  \"tms_sengkuni_mill\": 2,\n  \"tms_sengkuni_cost_tamasika\": 1,\n  \"tms_sengkuni_cost_univ\": 1,\n  \"tms_duryodana_hp\": 130,\n  \"tms_duryodana_angkara_dmg\": 45,\n  \"tms_duryodana_scale_value\": 6,\n  \"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 63,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        }
+      ],
+      "summary": {
+        "calls_ok": {
+          "count": 20,
+          "n": 20,
+          "rate": 1.0,
+          "wilson_ci_95": [
+            0.8388748419471808,
+            1.0
+          ]
+        },
+        "json_valid": {
+          "count": 20,
+          "n": 20,
+          "rate": 1.0,
+          "wilson_ci_95": [
+            0.8388748419471808,
+            1.0
+          ]
+        },
+        "complete": {
+          "count": 20,
+          "n": 20,
+          "rate": 1.0,
+          "wilson_ci_95": [
+            0.8388748419471808,
+            1.0
+          ]
+        },
+        "within_bounds": {
+          "count": 20,
+          "n": 20,
+          "rate": 1.0,
+          "wilson_ci_95": [
+            0.8388748419471808,
+            1.0
+          ]
+        },
+        "lore_feasible": {
+          "count": 16,
+          "n": 20,
+          "rate": 0.8,
+          "wilson_ci_95": [
+            0.5839825677481065,
+            0.9193423374202019
+          ]
+        },
+        "within_bounds_and_lore_feasible": {
+          "count": 16,
+          "n": 20,
+          "rate": 0.8,
+          "wilson_ci_95": [
+            0.5839825677481065,
+            0.9193423374202019
+          ]
+        },
+        "lore_violations_per_complete_proposal": {
+          "n": 20,
+          "mean": 0.2,
+          "median": 0.0,
+          "min": 0,
+          "max": 1
+        },
+        "wall_latency_s": {
+          "n": 20,
+          "mean": 49.19214988944998,
+          "median": 49.28094295799997,
+          "min": 20.856301792000004,
+          "max": 72.34846479199999
+        },
+        "output_tokens": {
+          "n": 20,
+          "mean": 492.75,
+          "median": 490.5,
+          "min": 411,
+          "max": 540
+        },
+        "output_tokens_per_s": {
+          "n": 20,
+          "mean": 10.968268761578011,
+          "median": 10.159433248166785,
+          "min": 5.692681582051061,
+          "max": 24.85951812933332
+        },
+        "determinism": {
+          "calls_ok": 5,
+          "n": 5,
+          "distinct_outputs": 2,
+          "all_identical": false
+        }
+      }
+    },
+    "llama3.1:8b": {
+      "role": "fallback",
+      "think": null,
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "size_bytes": 4920753328,
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "llama",
+        "families": [
+          "llama"
+        ],
+        "parameter_size": "8.0B",
+        "quantization_level": "Q4_K_M"
+      },
+      "parameters": "stop                           \"<|start_header_id|>\"\nstop                           \"<|end_header_id|>\"\nstop                           \"<|eot_id|>\"",
+      "warmup": {
+        "temperature": 0.7,
+        "seed": 20260800,
+        "ok": true,
+        "wall_latency_s": 116.0857940410001,
+        "total_duration_s": 116.044634083,
+        "load_duration_s": 11.959759083,
+        "prompt_eval_count": 1965,
+        "eval_count": 455,
+        "eval_duration_s": 74.61836,
+        "done_reason": "stop",
+        "thinking_present": false,
+        "response_raw": "{\n\"rationale\": \"The proposed changes aim to address the imbalance between the factions. SATWIKA's characters are buffed to maintain their dominance over RAJASIKA, while TAMASIKA's power is increased to close the gap. Specifically, Yudhistira's HP is increased, and Arjuna's Pasupati attack is buffed. Karna's damage and recoil are also increased. Duryodana's Angkara attack scales more aggressively with the opponent's discard pile. Finally, Satwika and Rajasika characters' HP and damage are adjusted to meet the mean constraint, while Tamasiika's mill is increased to make them more competitive.\",\n\"stw_yudhistira_hp\": 140,\n\"stw_yudhistira_dmg\": 35,\n\"stw_yudhistira_dr\": 25,\n\"stw_yudhistira_heal\": 25,\n\"stw_yudhistira_cost_satwika\": 2,\n\"stw_yudhistira_cost_univ\": 0,\n\"stw_arjuna_hp\": 100,\n\"stw_arjuna_pasupati_dmg\": 65,\n\"stw_arjuna_pasupati_cost\": 3,\n\"rjs_balarama_hp\": 80,\n\"rjs_balarama_dmg\": 40,\n\"rjs_balarama_cost\": 2,\n\"rjs_karna_hp\": 100,\n\"rjs_karna_dmg\": 65,\n\"rjs_karna_recoil\": 15,\n\"rjs_karna_cost\": 2,\n\"tms_sengkuni_hp\": 100,\n\"tms_sengkuni_dmg\": 40,\n\"tms_sengkuni_mill\": 3,\n\"tms_sengkuni_cost_tamasika\": 2,\n\"tms_sengkuni_cost_univ\": 0,\n\"tms_duryodana_hp\": 140,\n\"tms_duryodana_angkara_dmg\": 50,\n\"tms_duryodana_scale_value\": 7,\n\"tms_duryodana_angkara_cost\": 3\n}",
+        "validation": {
+          "json_valid": true,
+          "complete": true,
+          "within_bounds": true,
+          "missing_keys": [],
+          "non_integer_keys": [],
+          "out_of_bounds_keys": [],
+          "extra_keys": []
+        },
+        "rationale_word_count": 84,
+        "lore": {
+          "feasible": true,
+          "n_satisfied": 18,
+          "violated": [],
+          "total_violation": 0.0
+        }
+      },
+      "calls": [
+        {
+          "temperature": 0.7,
+          "seed": 20260801,
+          "ok": true,
+          "wall_latency_s": 78.87893808399986,
+          "total_duration_s": 78.843141958,
+          "load_duration_s": 0.010522041,
+          "prompt_eval_count": 1965,
+          "eval_count": 422,
+          "eval_duration_s": 78.65773,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n \"rationale\": \"To balance the factions, we have reduced the damage output of Satwika characters to make them less dominant. Rajasika characters have had their cost reduced, making them more accessible and increasing their win rate. Tamasi characters' Angkara damage has been increased to make them more competitive. Additionally, Satwika's Yudhistira's heal has been reduced to discourage the strategy of healing Yudhistira to full health. This should lead to more balanced matchups between the factions.\",\n \"stw_yudhistira_hp\": 120,\n \"stw_yudhistira_dmg\": 25,\n \"stw_yudhistira_dr\": 25,\n \"stw_yudhistira_heal\": 15,\n \"stw_yudhistira_cost_satwika\": 1,\n \"stw_yudhistira_cost_univ\": 1,\n \"stw_arjuna_hp\": 100,\n \"stw_arjuna_pasupati_dmg\": 55,\n \"stw_arjuna_pasupati_cost\": 3,\n \"rjs_balarama_hp\": 80,\n \"rjs_balarama_dmg\": 30,\n \"rjs_balarama_cost\": 1,\n \"rjs_karna_hp\": 80,\n \"rjs_karna_dmg\": 55,\n \"rjs_karna_recoil\": 15,\n \"rjs_karna_cost\": 1,\n \"tms_sengkuni_hp\": 85,\n \"tms_sengkuni_dmg\": 25,\n \"tms_sengkuni_mill\": 2,\n \"tms_sengkuni_cost_tamasika\": 1,\n \"tms_sengkuni_cost_univ\": 1,\n \"tms_duryodana_hp\": 125,\n \"tms_duryodana_angkara_dmg\": 45,\n \"tms_duryodana_scale_value\": 6,\n \"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 73,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260802,
+          "ok": true,
+          "wall_latency_s": 74.64459149999993,
+          "total_duration_s": 74.608558583,
+          "load_duration_s": 0.002652125,
+          "prompt_eval_count": 1965,
+          "eval_count": 406,
+          "eval_duration_s": 74.43135,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n \"rationale\": \"To achieve a more balanced game, I increased Rajasika's damage and reduced Satwika's damage to better align with the lore. I also adjusted Satwika's cost and recoil to make it more competitive. Additionally, I tweaked Tamasika's damage and scale value to make Angkara more impactful. Finally, I adjusted HP values to ensure no faction has a significant advantage in terms of health.\",\n \"stw_yudhistira_hp\": 120,\n \"stw_yudhistira_dmg\": 35,\n \"stw_yudhistira_dr\": 15,\n \"stw_yudhistira_heal\": 25,\n \"stw_yudhistira_cost_satwika\": 2,\n \"stw_yudhistira_cost_univ\": 1,\n \"stw_arjuna_hp\": 100,\n \"stw_arjuna_pasupati_dmg\": 55,\n \"stw_arjuna_pasupati_cost\": 2,\n \"rjs_balarama_hp\": 80,\n \"rjs_balarama_dmg\": 40,\n \"rjs_balarama_cost\": 2,\n \"rjs_karna_hp\": 100,\n \"rjs_karna_dmg\": 60,\n \"rjs_karna_recoil\": 15,\n \"rjs_karna_cost\": 2,\n \"tms_sengkuni_hp\": 90,\n \"tms_sengkuni_dmg\": 35,\n \"tms_sengkuni_mill\": 2,\n \"tms_sengkuni_cost_tamasika\": 1,\n \"tms_sengkuni_cost_univ\": 1,\n \"tms_duryodana_hp\": 140,\n \"tms_duryodana_angkara_dmg\": 45,\n \"tms_duryodana_scale_value\": 7,\n \"tms_duryodana_angkara_cost\": 3\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 62,
+          "lore": {
+            "feasible": false,
+            "n_satisfied": 17,
+            "violated": [
+              "L5"
+            ],
+            "total_violation": 1.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260803,
+          "ok": true,
+          "wall_latency_s": 72.50274562499999,
+          "total_duration_s": 72.440054042,
+          "load_duration_s": 0.002953958,
+          "prompt_eval_count": 1965,
+          "eval_count": 401,
+          "eval_duration_s": 72.273597,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n\"rationale\": \"To balance the factions, I'll first adjust the parameters that break the lore constraints. Then, I'll redistribute damage and HP among the characters to make the factions more competitive. Finally, I'll fine-tune the cost and recoil values to create a more balanced win rate. I'll also ensure that each faction's mean HP and damage values are within a reasonable range of each other.\",\n\"stw_yudhistira_hp\": 125,\n\"stw_yudhistira_dmg\": 25,\n\"stw_yudhistira_dr\": 15,\n\"stw_yudhistira_heal\": 20,\n\"stw_yudhistira_cost_satwika\": 1,\n\"stw_yudhistira_cost_univ\": 1,\n\"stw_arjuna_hp\": 100,\n\"stw_arjuna_pasupati_dmg\": 55,\n\"stw_arjuna_pasupati_cost\": 3,\n\"rjs_balarama_hp\": 85,\n\"rjs_balarama_dmg\": 30,\n\"rjs_balarama_cost\": 1,\n\"rjs_karna_hp\": 100,\n\"rjs_karna_dmg\": 55,\n\"rjs_karna_recoil\": 10,\n\"rjs_karna_cost\": 2,\n\"tms_sengkuni_hp\": 90,\n\"tms_sengkuni_dmg\": 25,\n\"tms_sengkuni_mill\": 2,\n\"tms_sengkuni_cost_tamasika\": 1,\n\"tms_sengkuni_cost_univ\": 1,\n\"tms_duryodana_hp\": 140,\n\"tms_duryodana_angkara_dmg\": 40,\n\"tms_duryodana_scale_value\": 5,\n\"tms_duryodana_angkara_cost\": 3\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 63,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260804,
+          "ok": true,
+          "wall_latency_s": 75.60895237500017,
+          "total_duration_s": 75.5702185,
+          "load_duration_s": 0.002573875,
+          "prompt_eval_count": 1965,
+          "eval_count": 433,
+          "eval_duration_s": 75.407459,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"To balance the game, I've made several changes. First, I've adjusted the damage and HP values to make each faction more competitive. I've also made adjustments to the cost and recoil values to make the game more engaging. Additionally, I've modified the mill and scale value to give more control to the player. Finally, I've rebalanced the win rates to make each faction roughly equal in strength.\",\n  \"stw_yudhistira_hp\": 120,\n  \"stw_yudhistira_dmg\": 35,\n  \"stw_yudhistira_dr\": 15,\n  \"stw_yudhistira_heal\": 25,\n  \"stw_yudhistira_cost_satwika\": 2,\n  \"stw_yudhistira_cost_univ\": 1,\n  \"stw_arjuna_hp\": 100,\n  \"stw_arjuna_pasupati_dmg\": 55,\n  \"stw_arjuna_pasupati_cost\": 3,\n  \"rjs_balarama_hp\": 80,\n  \"rjs_balarama_dmg\": 40,\n  \"rjs_balarama_cost\": 1,\n  \"rjs_karna_hp\": 100,\n  \"rjs_karna_dmg\": 60,\n  \"rjs_karna_recoil\": 15,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 100,\n  \"tms_sengkuni_dmg\": 40,\n  \"tms_sengkuni_mill\": 2,\n  \"tms_sengkuni_cost_tamasika\": 1,\n  \"tms_sengkuni_cost_univ\": 1,\n  \"tms_duryodana_hp\": 140,\n  \"tms_duryodana_angkara_dmg\": 45,\n  \"tms_duryodana_scale_value\": 6,\n  \"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 67,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260805,
+          "ok": true,
+          "wall_latency_s": 77.93193791699991,
+          "total_duration_s": 77.902412375,
+          "load_duration_s": 0.003128958,
+          "prompt_eval_count": 1965,
+          "eval_count": 442,
+          "eval_duration_s": 77.700048,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"To balance the factions, we've adjusted damage and cost values to reduce the large disparity between Satwika and Rajasika factions. We've also made minor adjustments to healing and protection values to ensure balance. Additionally, we've rebalanced the Tamasika faction's damage and cost to make it more competitive. These changes aim to bring the win rates closer together, with an average win rate of 50% for each faction against the other two.\",\n  \"stw_yudhistira_hp\": 120,\n  \"stw_yudhistira_dmg\": 30,\n  \"stw_yudhistira_dr\": 15,\n  \"stw_yudhistira_heal\": 20,\n  \"stw_yudhistira_cost_satwika\": 1,\n  \"stw_yudhistira_cost_univ\": 0,\n  \"stw_arjuna_hp\": 100,\n  \"stw_arjuna_pasupati_dmg\": 55,\n  \"stw_arjuna_pasupati_cost\": 2,\n  \"rjs_balarama_hp\": 75,\n  \"rjs_balarama_dmg\": 30,\n  \"rjs_balarama_cost\": 1,\n  \"rjs_karna_hp\": 85,\n  \"rjs_karna_dmg\": 50,\n  \"rjs_karna_recoil\": 10,\n  \"rjs_karna_cost\": 1,\n  \"tms_sengkuni_hp\": 95,\n  \"tms_sengkuni_dmg\": 25,\n  \"tms_sengkuni_mill\": 2,\n  \"tms_sengkuni_cost_tamasika\": 1,\n  \"tms_sengkuni_cost_univ\": 0,\n  \"tms_duryodana_hp\": 125,\n  \"tms_duryodana_angkara_dmg\": 40,\n  \"tms_duryodana_scale_value\": 5,\n  \"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 71,
+          "lore": {
+            "feasible": false,
+            "n_satisfied": 16,
+            "violated": [
+              "L5",
+              "L17"
+            ],
+            "total_violation": 4.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260806,
+          "ok": true,
+          "wall_latency_s": 70.80750316700005,
+          "total_duration_s": 70.770096292,
+          "load_duration_s": 0.002496167,
+          "prompt_eval_count": 1965,
+          "eval_count": 404,
+          "eval_duration_s": 70.602054,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n \"rationale\": \"To balance the factions, we've adjusted the parameters to make Tamasiaka more competitive against Satwika and Rajasiaka. We've increased Tamasiaka's damage output and decreased Satwika's defense. We've also reduced the cost of Tamasiaka's Angkara attack. To maintain the lore constraints, we've adjusted the parameters of specific characters while ensuring the overall balance is preserved.\",\n \"stw_yudhistira_hp\": 120,\n \"stw_yudhistira_dmg\": 35,\n \"stw_yudhistira_dr\": 15,\n \"stw_yudhistira_heal\": 25,\n \"stw_yudhistira_cost_satwika\": 1,\n \"stw_yudhistira_cost_univ\": 1,\n \"stw_arjuna_hp\": 100,\n \"stw_arjuna_pasupati_dmg\": 55,\n \"stw_arjuna_pasupati_cost\": 3,\n \"rjs_balarama_hp\": 70,\n \"rjs_balarama_dmg\": 30,\n \"rjs_balarama_cost\": 1,\n \"rjs_karna_hp\": 80,\n \"rjs_karna_dmg\": 55,\n \"rjs_karna_recoil\": 10,\n \"rjs_karna_cost\": 1,\n \"tms_sengkuni_hp\": 85,\n \"tms_sengkuni_dmg\": 35,\n \"tms_sengkuni_mill\": 2,\n \"tms_sengkuni_cost_tamasika\": 1,\n \"tms_sengkuni_cost_univ\": 1,\n \"tms_duryodana_hp\": 140,\n \"tms_duryodana_angkara_dmg\": 45,\n \"tms_duryodana_scale_value\": 7,\n \"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 54,
+          "lore": {
+            "feasible": false,
+            "n_satisfied": 17,
+            "violated": [
+              "L17"
+            ],
+            "total_violation": 3.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260807,
+          "ok": true,
+          "wall_latency_s": 80.18065012499983,
+          "total_duration_s": 80.144155291,
+          "load_duration_s": 0.003790166,
+          "prompt_eval_count": 1965,
+          "eval_count": 459,
+          "eval_duration_s": 79.967959,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n \"rationale\": \"To balance the factions, we've made adjustments to the Satwika and Rajasika characters. Satwika's Yudhistira has increased HP and damage, while Rajasika's Karna has increased damage and recoil. Tamasi's Sengkuni has been buffed with increased HP and damage. We've also reduced the cost of Satwika's Arjuna's Pasupati attack and increased the cost of Tamasi's Duryodana's Angkara attack. These changes aim to bring the win rates closer to parity, with a focus on making Tamasi more competitive against Satwika and Rajasika more competitive against Tamasi.\",\n \"stw_yudhistira_hp\": 140,\n \"stw_yudhistira_dmg\": 35,\n \"stw_yudhistira_dr\": 15,\n \"stw_yudhistira_heal\": 25,\n \"stw_yudhistira_cost_satwika\": 2,\n \"stw_yudhistira_cost_univ\": 1,\n \"stw_arjuna_hp\": 100,\n \"stw_arjuna_pasupati_dmg\": 55,\n \"stw_arjuna_pasupati_cost\": 2,\n \"rjs_balarama_hp\": 80,\n \"rjs_balarama_dmg\": 35,\n \"rjs_balarama_cost\": 1,\n \"rjs_karna_hp\": 100,\n \"rjs_karna_dmg\": 65,\n \"rjs_karna_recoil\": 15,\n \"rjs_karna_cost\": 2,\n \"tms_sengkuni_hp\": 100,\n \"tms_sengkuni_dmg\": 40,\n \"tms_sengkuni_mill\": 2,\n \"tms_sengkuni_cost_tamasika\": 2,\n \"tms_sengkuni_cost_univ\": 1,\n \"tms_duryodana_hp\": 140,\n \"tms_duryodana_angkara_dmg\": 45,\n \"tms_duryodana_scale_value\": 6,\n \"tms_duryodana_angkara_cost\": 3\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 84,
+          "lore": {
+            "feasible": false,
+            "n_satisfied": 17,
+            "violated": [
+              "L5"
+            ],
+            "total_violation": 1.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260808,
+          "ok": true,
+          "wall_latency_s": 76.33252070899994,
+          "total_duration_s": 76.2971715,
+          "load_duration_s": 0.00897525,
+          "prompt_eval_count": 1965,
+          "eval_count": 428,
+          "eval_duration_s": 76.121983,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n\"rationale\": \"To balance the game and make the factions more competitive, I increased the damage of Satwika characters, particularly Arjuna's Pasupati, while decreasing the damage of Rajasika characters. I also adjusted the HP of Satwika and Rajasika characters to make the factions more evenly matched. Additionally, I tuned the Angkara's scaling value and cost to make it more impactful. These changes aim to reduce the win rate advantage of Satwika and make the game more balanced between the three factions.\",\n\"stw_yudhistira_hp\": 120,\n\"stw_yudhistira_dmg\": 35,\n\"stw_yudhistira_dr\": 15,\n\"stw_yudhistira_heal\": 25,\n\"stw_yudhistira_cost_satwika\": 2,\n\"stw_yudhistira_cost_univ\": 1,\n\"stw_arjuna_hp\": 100,\n\"stw_arjuna_pasupati_dmg\": 60,\n\"stw_arjuna_pasupati_cost\": 2,\n\"rjs_balarama_hp\": 80,\n\"rjs_balarama_dmg\": 30,\n\"rjs_balarama_cost\": 1,\n\"rjs_karna_hp\": 100,\n\"rjs_karna_dmg\": 55,\n\"rjs_karna_recoil\": 15,\n\"rjs_karna_cost\": 2,\n\"tms_sengkuni_hp\": 95,\n\"tms_sengkuni_dmg\": 30,\n\"tms_sengkuni_mill\": 2,\n\"tms_sengkuni_cost_tamasika\": 1,\n\"tms_sengkuni_cost_univ\": 1,\n\"tms_duryodana_hp\": 140,\n\"tms_duryodana_angkara_dmg\": 40,\n\"tms_duryodana_scale_value\": 6,\n\"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 79,
+          "lore": {
+            "feasible": false,
+            "n_satisfied": 16,
+            "violated": [
+              "L5",
+              "L17"
+            ],
+            "total_violation": 6.5
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260809,
+          "ok": true,
+          "wall_latency_s": 73.94921570799988,
+          "total_duration_s": 73.918132792,
+          "load_duration_s": 0.001835667,
+          "prompt_eval_count": 1965,
+          "eval_count": 429,
+          "eval_duration_s": 73.748853,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n\"rationale\": \"To achieve balanced win rates, we've made adjustments to the Satwika and Tamasika factions. We've increased Tamasika's Duryodana's HP and Angkara damage, and decreased Sengkuni's HP and damage. We've also decreased Satwika's Yudhistira's HP and increased Arjuna's Pasupati damage. These changes should bring the win rates closer together. Additionally, we've adjusted the cost and damage of several cards to make them more balanced and competitive.\",\n\"stw_yudhistira_hp\": 120,\n\"stw_yudhistira_dmg\": 30,\n\"stw_yudhistira_dr\": 25,\n\"stw_yudhistira_heal\": 25,\n\"stw_yudhistira_cost_satwika\": 2,\n\"stw_yudhistira_cost_univ\": 1,\n\"stw_arjuna_hp\": 100,\n\"stw_arjuna_pasupati_dmg\": 60,\n\"stw_arjuna_pasupati_cost\": 3,\n\"rjs_balarama_hp\": 80,\n\"rjs_balarama_dmg\": 30,\n\"rjs_balarama_cost\": 1,\n\"rjs_karna_hp\": 80,\n\"rjs_karna_dmg\": 60,\n\"rjs_karna_recoil\": 15,\n\"rjs_karna_cost\": 2,\n\"tms_sengkuni_hp\": 80,\n\"tms_sengkuni_dmg\": 25,\n\"tms_sengkuni_mill\": 2,\n\"tms_sengkuni_cost_tamasika\": 1,\n\"tms_sengkuni_cost_univ\": 1,\n\"tms_duryodana_hp\": 140,\n\"tms_duryodana_angkara_dmg\": 50,\n\"tms_duryodana_scale_value\": 6,\n\"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 65,
+          "lore": {
+            "feasible": false,
+            "n_satisfied": 17,
+            "violated": [
+              "L17"
+            ],
+            "total_violation": 0.5
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260810,
+          "ok": true,
+          "wall_latency_s": 73.25047808299996,
+          "total_duration_s": 73.192699292,
+          "load_duration_s": 0.002784875,
+          "prompt_eval_count": 1965,
+          "eval_count": 426,
+          "eval_duration_s": 73.016573,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"The current values are heavily biased towards Satwika faction. To balance the game, we'll reduce Satwika's damage output while increasing Rajasika's and Tamasika's. We'll also adjust the cost and damage of key cards to make them more accessible to the underperforming factions. This will allow the game to approach equal win rates between the three factions.\",\n  \"stw_yudhistira_hp\": 130,\n  \"stw_yudhistira_dmg\": 28,\n  \"stw_yudhistira_dr\": 20,\n  \"stw_yudhistira_heal\": 20,\n  \"stw_yudhistira_cost_satwika\": 1,\n  \"stw_yudhistira_cost_univ\": 1,\n  \"stw_arjuna_hp\": 110,\n  \"stw_arjuna_pasupati_dmg\": 48,\n  \"stw_arjuna_pasupati_cost\": 3,\n  \"rjs_balarama_hp\": 70,\n  \"rjs_balarama_dmg\": 35,\n  \"rjs_balarama_cost\": 1,\n  \"rjs_karna_hp\": 90,\n  \"rjs_karna_dmg\": 62,\n  \"rjs_karna_recoil\": 10,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 90,\n  \"tms_sengkuni_dmg\": 35,\n  \"tms_sengkuni_mill\": 2,\n  \"tms_sengkuni_cost_tamasika\": 1,\n  \"tms_sengkuni_cost_univ\": 1,\n  \"tms_duryodana_hp\": 130,\n  \"tms_duryodana_angkara_dmg\": 40,\n  \"tms_duryodana_scale_value\": 5,\n  \"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 56,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260811,
+          "ok": true,
+          "wall_latency_s": 74.76887879200012,
+          "total_duration_s": 74.737110292,
+          "load_duration_s": 0.003304084,
+          "prompt_eval_count": 1965,
+          "eval_count": 429,
+          "eval_duration_s": 74.571038,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n\"rationale\": \"To balance the game, we've increased TAMASIKA's damage and reduced SATWIKA's damage. We've also adjusted the recoil and recoil cost of RAJASIKA's Karna to make him more powerful but not overpowered. Additionally, we've increased TAMASIKA's Angkara cost to make it more accessible. Finally, we've tweaked the HP values of each faction to make them more balanced. These changes aim to bring the win rates of the three factions closer together while adhering to the lore constraints.\",\n\"stw_yudhistira_hp\": 120,\n\"stw_yudhistira_dmg\": 30,\n\"stw_yudhistira_dr\": 25,\n\"stw_yudhistira_heal\": 25,\n\"stw_yudhistira_cost_satwika\": 2,\n\"stw_yudhistira_cost_univ\": 0,\n\"stw_arjuna_hp\": 100,\n\"stw_arjuna_pasupati_dmg\": 55,\n\"stw_arjuna_pasupati_cost\": 3,\n\"rjs_balarama_hp\": 75,\n\"rjs_balarama_dmg\": 30,\n\"rjs_balarama_cost\": 2,\n\"rjs_karna_hp\": 85,\n\"rjs_karna_dmg\": 55,\n\"rjs_karna_recoil\": 15,\n\"rjs_karna_cost\": 2,\n\"tms_sengkuni_hp\": 95,\n\"tms_sengkuni_dmg\": 30,\n\"tms_sengkuni_mill\": 2,\n\"tms_sengkuni_cost_tamasika\": 2,\n\"tms_sengkuni_cost_univ\": 0,\n\"tms_duryodana_hp\": 130,\n\"tms_duryodana_angkara_dmg\": 40,\n\"tms_duryodana_scale_value\": 6,\n\"tms_duryodana_angkara_cost\": 3\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 76,
+          "lore": {
+            "feasible": false,
+            "n_satisfied": 17,
+            "violated": [
+              "L17"
+            ],
+            "total_violation": 0.5
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260812,
+          "ok": true,
+          "wall_latency_s": 71.4628562920002,
+          "total_duration_s": 71.403594208,
+          "load_duration_s": 0.003290166,
+          "prompt_eval_count": 1965,
+          "eval_count": 409,
+          "eval_duration_s": 71.191113,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n \"rationale\": \"The revised parameters aim to balance the factions by adjusting damage and cost values while ensuring lore constraints are met. This was achieved by applying a combination of mathematical and intuitive adjustments. Key changes include reducing Satwika damage to make them more vulnerable, increasing Rajasika damage to make them more formidable, and scaling Tamasika's Angkara damage. These adjustments aim to bring the factions closer to equal win rates against each other.\",\n \"stw_yudhistira_hp\": 120,\n \"stw_yudhistira_dmg\": 35,\n \"stw_yudhistira_dr\": 20,\n \"stw_yudhistira_heal\": 20,\n \"stw_yudhistira_cost_satwika\": 1,\n \"stw_yudhistira_cost_univ\": 1,\n \"stw_arjuna_hp\": 100,\n \"stw_arjuna_pasupati_dmg\": 55,\n \"stw_arjuna_pasupati_cost\": 3,\n \"rjs_balarama_hp\": 80,\n \"rjs_balarama_dmg\": 40,\n \"rjs_balarama_cost\": 1,\n \"rjs_karna_hp\": 100,\n \"rjs_karna_dmg\": 60,\n \"rjs_karna_recoil\": 15,\n \"rjs_karna_cost\": 2,\n \"tms_sengkuni_hp\": 90,\n \"tms_sengkuni_dmg\": 30,\n \"tms_sengkuni_mill\": 2,\n \"tms_sengkuni_cost_tamasika\": 1,\n \"tms_sengkuni_cost_univ\": 1,\n \"tms_duryodana_hp\": 140,\n \"tms_duryodana_angkara_dmg\": 45,\n \"tms_duryodana_scale_value\": 6,\n \"tms_duryodana_angkara_cost\": 3\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 71,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260813,
+          "ok": true,
+          "wall_latency_s": 74.53749695799979,
+          "total_duration_s": 74.501259625,
+          "load_duration_s": 0.003369084,
+          "prompt_eval_count": 1965,
+          "eval_count": 429,
+          "eval_duration_s": 74.316954,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"To balance the three factions, we adjusted the damage output of each faction, ensuring that no faction has a significant advantage over the others. We also tweaked the HP values to make each faction more durable. Additionally, we reduced the cost of SATWIKA's attacks to make them more accessible. These changes should lead to a more balanced game, with each faction having a competitive chance against the others.\",\n  \"stw_yudhistira_hp\": 120,\n  \"stw_yudhistira_dmg\": 35,\n  \"stw_yudhistira_dr\": 25,\n  \"stw_yudhistira_heal\": 25,\n  \"stw_yudhistira_cost_satwika\": 1,\n  \"stw_yudhistira_cost_univ\": 0,\n  \"stw_arjuna_hp\": 100,\n  \"stw_arjuna_pasupati_dmg\": 55,\n  \"stw_arjuna_pasupati_cost\": 3,\n  \"rjs_balarama_hp\": 80,\n  \"rjs_balarama_dmg\": 30,\n  \"rjs_balarama_cost\": 1,\n  \"rjs_karna_hp\": 100,\n  \"rjs_karna_dmg\": 55,\n  \"rjs_karna_recoil\": 15,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 100,\n  \"tms_sengkuni_dmg\": 30,\n  \"tms_sengkuni_mill\": 2,\n  \"tms_sengkuni_cost_tamasika\": 1,\n  \"tms_sengkuni_cost_univ\": 0,\n  \"tms_duryodana_hp\": 130,\n  \"tms_duryodana_angkara_dmg\": 45,\n  \"tms_duryodana_scale_value\": 7,\n  \"tms_duryodana_angkara_cost\": 3\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 68,
+          "lore": {
+            "feasible": false,
+            "n_satisfied": 17,
+            "violated": [
+              "L17"
+            ],
+            "total_violation": 3.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260814,
+          "ok": true,
+          "wall_latency_s": 71.95424058300023,
+          "total_duration_s": 71.9264615,
+          "load_duration_s": 0.002840542,
+          "prompt_eval_count": 1965,
+          "eval_count": 419,
+          "eval_duration_s": 71.757705,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"To balance the factions, we reduced SATWIKA's damage output and increased RAJASIKA's damage output. We also adjusted TAMASIKA's scale value and mill effect to make them more competitive. Additionally, we tweaked the HP values to make each faction more resilient. These changes should bring the win rates closer to parity between the factions.\",\n  \"stw_yudhistira_hp\": 120,\n  \"stw_yudhistira_dmg\": 35,\n  \"stw_yudhistira_dr\": 15,\n  \"stw_yudhistira_heal\": 25,\n  \"stw_yudhistira_cost_satwika\": 1,\n  \"stw_yudhistira_cost_univ\": 1,\n  \"stw_arjuna_hp\": 100,\n  \"stw_arjuna_pasupati_dmg\": 55,\n  \"stw_arjuna_pasupati_cost\": 2,\n  \"rjs_balarama_hp\": 80,\n  \"rjs_balarama_dmg\": 40,\n  \"rjs_balarama_cost\": 1,\n  \"rjs_karna_hp\": 100,\n  \"rjs_karna_dmg\": 60,\n  \"rjs_karna_recoil\": 10,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 100,\n  \"tms_sengkuni_dmg\": 40,\n  \"tms_sengkuni_mill\": 2,\n  \"tms_sengkuni_cost_tamasika\": 1,\n  \"tms_sengkuni_cost_univ\": 1,\n  \"tms_duryodana_hp\": 140,\n  \"tms_duryodana_angkara_dmg\": 45,\n  \"tms_duryodana_scale_value\": 6,\n  \"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 53,
+          "lore": {
+            "feasible": false,
+            "n_satisfied": 17,
+            "violated": [
+              "L5"
+            ],
+            "total_violation": 1.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260815,
+          "ok": true,
+          "wall_latency_s": 68.98903837500029,
+          "total_duration_s": 68.957494958,
+          "load_duration_s": 0.001769375,
+          "prompt_eval_count": 1965,
+          "eval_count": 403,
+          "eval_duration_s": 68.789523,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n \"rationale\": \"To achieve balance among factions, I reduced RAJASIKA's damage output while maintaining their cost. I also increased TAMASIKA's damage and health to make them more competitive. Additionally, I adjusted Satwika's health and damage to better reflect their role as a defensive faction. These changes should lead to more balanced matchups and reduce the dominance of SATWIKA over RAJASIKA.\",\n \"stw_yudhistira_hp\": 135,\n \"stw_yudhistira_dmg\": 35,\n \"stw_yudhistira_dr\": 25,\n \"stw_yudhistira_heal\": 25,\n \"stw_yudhistira_cost_satwika\": 1,\n \"stw_yudhistira_cost_univ\": 1,\n \"stw_arjuna_hp\": 100,\n \"stw_arjuna_pasupati_dmg\": 55,\n \"stw_arjuna_pasupati_cost\": 2,\n \"rjs_balarama_hp\": 75,\n \"rjs_balarama_dmg\": 30,\n \"rjs_balarama_cost\": 2,\n \"rjs_karna_hp\": 95,\n \"rjs_karna_dmg\": 55,\n \"rjs_karna_recoil\": 15,\n \"rjs_karna_cost\": 2,\n \"tms_sengkuni_hp\": 100,\n \"tms_sengkuni_dmg\": 40,\n \"tms_sengkuni_mill\": 2,\n \"tms_sengkuni_cost_tamasika\": 2,\n \"tms_sengkuni_cost_univ\": 1,\n \"tms_duryodana_hp\": 140,\n \"tms_duryodana_angkara_dmg\": 45,\n \"tms_duryodana_scale_value\": 7,\n \"tms_duryodana_angkara_cost\": 3\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 58,
+          "lore": {
+            "feasible": false,
+            "n_satisfied": 16,
+            "violated": [
+              "L5",
+              "L17"
+            ],
+            "total_violation": 4.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260816,
+          "ok": true,
+          "wall_latency_s": 70.86134679199995,
+          "total_duration_s": 70.809511167,
+          "load_duration_s": 0.003111042,
+          "prompt_eval_count": 1965,
+          "eval_count": 417,
+          "eval_duration_s": 70.58729,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n\"rationale\": \"The goal is to balance the factions by adjusting their parameters to make their win rates closer to each other. To achieve this, we'll increase the damage output and cost of Tamasiya characters while reducing their HP and other defensive stats. Meanwhile, we'll decrease the damage output and cost of Rajasika characters and increase their HP and defensive stats. Satwika characters will remain relatively balanced. We'll also address the current lore constraints and adjust the parameters accordingly.\",\n\"stw_yudhistira_hp\": 120,\n\"stw_yudhistira_dmg\": 30,\n\"stw_yudhistira_dr\": 25,\n\"stw_yudhistira_heal\": 25,\n\"stw_yudhistira_cost_satwika\": 1,\n\"stw_yudhistira_cost_univ\": 0,\n\"stw_arjuna_hp\": 100,\n\"stw_arjuna_pasupati_dmg\": 55,\n\"stw_arjuna_pasupati_cost\": 3,\n\"rjs_balarama_hp\": 80,\n\"rjs_balarama_dmg\": 30,\n\"rjs_balarama_cost\": 1,\n\"rjs_karna_hp\": 100,\n\"rjs_karna_dmg\": 55,\n\"rjs_karna_recoil\": 10,\n\"rjs_karna_cost\": 2,\n\"tms_sengkuni_hp\": 80,\n\"tms_sengkuni_dmg\": 35,\n\"tms_sengkuni_mill\": 2,\n\"tms_sengkuni_cost_tamasika\": 1,\n\"tms_sengkuni_cost_univ\": 0,\n\"tms_duryodana_hp\": 140,\n\"tms_duryodana_angkara_dmg\": 45,\n\"tms_duryodana_scale_value\": 7,\n\"tms_duryodana_angkara_cost\": 3\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 77,
+          "lore": {
+            "feasible": false,
+            "n_satisfied": 17,
+            "violated": [
+              "L17"
+            ],
+            "total_violation": 0.5
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260817,
+          "ok": true,
+          "wall_latency_s": 83.57798633399989,
+          "total_duration_s": 83.538969125,
+          "load_duration_s": 0.00307625,
+          "prompt_eval_count": 1965,
+          "eval_count": 491,
+          "eval_duration_s": 83.36605,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"To balance the game, we've aimed to reduce the significant disparity in the Satwika faction's win rate against the other two factions. We've increased the damage of Rajasika's Karna, reduced Satwika's Yudhistira's HP and damage, and adjusted the cost of Satwika's Arjuna's Pasupati attack. Additionally, we've increased the cost of Satwika's Yudhistira's healing attack and reduced the damage of Satwika's Yudhistira's attack. We've also adjusted the values of the Tamasika faction's Sengkuni and Duryodana to make them more competitive against the other two factions.\",\n  \"stw_yudhistira_hp\": 120,\n  \"stw_yudhistira_dmg\": 35,\n  \"stw_yudhistira_dr\": 25,\n  \"stw_yudhistira_heal\": 25,\n  \"stw_yudhistira_cost_satwika\": 2,\n  \"stw_yudhistira_cost_univ\": 0,\n  \"stw_arjuna_hp\": 100,\n  \"stw_arjuna_pasupati_dmg\": 55,\n  \"stw_arjuna_pasupati_cost\": 2,\n  \"rjs_balarama_hp\": 75,\n  \"rjs_balarama_dmg\": 30,\n  \"rjs_balarama_cost\": 2,\n  \"rjs_karna_hp\": 85,\n  \"rjs_karna_dmg\": 55,\n  \"rjs_karna_recoil\": 10,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 90,\n  \"tms_sengkuni_dmg\": 30,\n  \"tms_sengkuni_mill\": 2,\n  \"tms_sengkuni_cost_tamasika\": 2,\n  \"tms_sengkuni_cost_univ\": 0,\n  \"tms_duryodana_hp\": 130,\n  \"tms_duryodana_angkara_dmg\": 40,\n  \"tms_duryodana_scale_value\": 6,\n  \"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 84,
+          "lore": {
+            "feasible": false,
+            "n_satisfied": 16,
+            "violated": [
+              "L5",
+              "L17"
+            ],
+            "total_violation": 4.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260818,
+          "ok": true,
+          "wall_latency_s": 65.72453279200045,
+          "total_duration_s": 65.699870917,
+          "load_duration_s": 0.002266042,
+          "prompt_eval_count": 1965,
+          "eval_count": 399,
+          "eval_duration_s": 65.532539,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n \"rationale\": \"To balance the game, we reduced SATWIKA's damage output and increased RAJASIKA's damage output. We also reduced SATWIKA's health and increased TAMASIKA's health to make the game more competitive. Additionally, we adjusted the cost of certain attacks to make them more accessible. These changes aim to bring the win rates of the three factions closer together.\",\n \"stw_yudhistira_hp\": 120,\n \"stw_yudhistira_dmg\": 25,\n \"stw_yudhistira_dr\": 15,\n \"stw_yudhistira_heal\": 20,\n \"stw_yudhistira_cost_satwika\": 2,\n \"stw_yudhistira_cost_univ\": 0,\n \"stw_arjuna_hp\": 100,\n \"stw_arjuna_pasupati_dmg\": 55,\n \"stw_arjuna_pasupati_cost\": 2,\n \"rjs_balarama_hp\": 70,\n \"rjs_balarama_dmg\": 30,\n \"rjs_balarama_cost\": 1,\n \"rjs_karna_hp\": 80,\n \"rjs_karna_dmg\": 50,\n \"rjs_karna_recoil\": 10,\n \"rjs_karna_cost\": 1,\n \"tms_sengkuni_hp\": 100,\n \"tms_sengkuni_dmg\": 30,\n \"tms_sengkuni_mill\": 2,\n \"tms_sengkuni_cost_tamasika\": 2,\n \"tms_sengkuni_cost_univ\": 0,\n \"tms_duryodana_hp\": 140,\n \"tms_duryodana_angkara_dmg\": 45,\n \"tms_duryodana_scale_value\": 6,\n \"tms_duryodana_angkara_cost\": 2\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 56,
+          "lore": {
+            "feasible": false,
+            "n_satisfied": 16,
+            "violated": [
+              "L5",
+              "L17"
+            ],
+            "total_violation": 1.5
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260819,
+          "ok": true,
+          "wall_latency_s": 55.37865366599999,
+          "total_duration_s": 55.34766975,
+          "load_duration_s": 0.00358175,
+          "prompt_eval_count": 1965,
+          "eval_count": 459,
+          "eval_duration_s": 55.223419,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"To balance the game, we've made the following adjustments: Increased the HP and damage of Tamasi characters, while maintaining the high damage of Duryodana's Angkara. Reduced the damage of Rajasi characters, but increased their cost. This will make them more difficult to play, but also more rewarding. We've also increased the cost of Satwika's Arjuna's Pasupati attack to make it more challenging to use. Finally, we've tweaked the win rates to make the three factions more competitive against each other.\",\n  \"stw_yudhistira_hp\": 120,\n  \"stw_yudhistira_dmg\": 25,\n  \"stw_yudhistira_dr\": 15,\n  \"stw_yudhistira_heal\": 25,\n  \"stw_yudhistira_cost_satwika\": 1,\n  \"stw_yudhistira_cost_univ\": 1,\n  \"stw_arjuna_hp\": 100,\n  \"stw_arjuna_pasupati_dmg\": 55,\n  \"stw_arjuna_pasupati_cost\": 3,\n  \"rjs_balarama_hp\": 80,\n  \"rjs_balarama_dmg\": 30,\n  \"rjs_balarama_cost\": 2,\n  \"rjs_karna_hp\": 100,\n  \"rjs_karna_dmg\": 55,\n  \"rjs_karna_recoil\": 10,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 100,\n  \"tms_sengkuni_dmg\": 35,\n  \"tms_sengkuni_mill\": 2,\n  \"tms_sengkuni_cost_tamasika\": 2,\n  \"tms_sengkuni_cost_univ\": 1,\n  \"tms_duryodana_hp\": 140,\n  \"tms_duryodana_angkara_dmg\": 45,\n  \"tms_duryodana_scale_value\": 7,\n  \"tms_duryodana_angkara_cost\": 3\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 80,
+          "lore": {
+            "feasible": true,
+            "n_satisfied": 18,
+            "violated": [],
+            "total_violation": 0.0
+          }
+        },
+        {
+          "temperature": 0.7,
+          "seed": 20260820,
+          "ok": true,
+          "wall_latency_s": 52.84382204199983,
+          "total_duration_s": 52.826164125,
+          "load_duration_s": 0.000756625,
+          "prompt_eval_count": 1965,
+          "eval_count": 415,
+          "eval_duration_s": 52.718093,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n\"rationale\": \"To balance the game, we've reduced the damage and HP of the Rajasika faction, and increased the damage and HP of the Tamasika faction. We've also adjusted the cost and recoil of Karna's attack to make him more viable. Additionally, we've increased the mill value of Sengkuni's attack to make Tamasika's discard pile more impactful. These changes should bring the win rates of the three factions closer together.\",\n\"stw_yudhistira_hp\": 120,\n\"stw_yudhistira_dmg\": 35,\n\"stw_yudhistira_dr\": 15,\n\"stw_yudhistira_heal\": 25,\n\"stw_yudhistira_cost_satwika\": 1,\n\"stw_yudhistira_cost_univ\": 1,\n\"stw_arjuna_hp\": 100,\n\"stw_arjuna_pasupati_dmg\": 55,\n\"stw_arjuna_pasupati_cost\": 3,\n\"rjs_balarama_hp\": 80,\n\"rjs_balarama_dmg\": 30,\n\"rjs_balarama_cost\": 1,\n\"rjs_karna_hp\": 80,\n\"rjs_karna_dmg\": 55,\n\"rjs_karna_recoil\": 10,\n\"rjs_karna_cost\": 2,\n\"tms_sengkuni_hp\": 90,\n\"tms_sengkuni_dmg\": 30,\n\"tms_sengkuni_mill\": 2,\n\"tms_sengkuni_cost_tamasika\": 1,\n\"tms_sengkuni_cost_univ\": 1,\n\"tms_duryodana_hp\": 120,\n\"tms_duryodana_angkara_dmg\": 45,\n\"tms_duryodana_scale_value\": 5,\n\"tms_duryodana_angkara_cost\": 3\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 68,
+          "lore": {
+            "feasible": false,
+            "n_satisfied": 17,
+            "violated": [
+              "L17"
+            ],
+            "total_violation": 3.0
+          }
+        }
+      ],
+      "determinism_calls": [
+        {
+          "temperature": 0.0,
+          "seed": 20260801,
+          "ok": true,
+          "wall_latency_s": 58.76584758299987,
+          "total_duration_s": 58.750261375,
+          "load_duration_s": 0.001032459,
+          "prompt_eval_count": 1965,
+          "eval_count": 455,
+          "eval_duration_s": 58.645765,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"To balance the game, we've made adjustments to the damage and cost of key characters. We've increased the damage of Rajasika characters to make them more competitive, while reducing the damage of Satwika characters to make them less overpowered. We've also adjusted the cost of Satwika characters to make them more accessible. Additionally, we've tweaked the healing and damage reduction of Yudhistira to make him more viable. Finally, we've increased the scale value of Angkara to make it more impactful.\",\n  \"stw_yudhistira_hp\": 120,\n  \"stw_yudhistira_dmg\": 35,\n  \"stw_yudhistira_dr\": 25,\n  \"stw_yudhistira_heal\": 25,\n  \"stw_yudhistira_cost_satwika\": 2,\n  \"stw_yudhistira_cost_univ\": 0,\n  \"stw_arjuna_hp\": 100,\n  \"stw_arjuna_pasupati_dmg\": 55,\n  \"stw_arjuna_pasupati_cost\": 2,\n  \"rjs_balarama_hp\": 80,\n  \"rjs_balarama_dmg\": 40,\n  \"rjs_balarama_cost\": 2,\n  \"rjs_karna_hp\": 100,\n  \"rjs_karna_dmg\": 60,\n  \"rjs_karna_recoil\": 15,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 100,\n  \"tms_sengkuni_dmg\": 30,\n  \"tms_sengkuni_mill\": 2,\n  \"tms_sengkuni_cost_tamasika\": 2,\n  \"tms_sengkuni_cost_univ\": 0,\n  \"tms_duryodana_hp\": 140,\n  \"tms_duryodana_angkara_dmg\": 45,\n  \"tms_duryodana_scale_value\": 6,\n  \"tms_duryodana_angkara_cost\": 3\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 80,
+          "lore": {
+            "feasible": false,
+            "n_satisfied": 17,
+            "violated": [
+              "L5"
+            ],
+            "total_violation": 1.0
+          }
+        },
+        {
+          "temperature": 0.0,
+          "seed": 20260801,
+          "ok": true,
+          "wall_latency_s": 60.423995790999925,
+          "total_duration_s": 60.347367541,
+          "load_duration_s": 0.00064125,
+          "prompt_eval_count": 1965,
+          "eval_count": 455,
+          "eval_duration_s": 60.227661,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"To balance the game, we've made adjustments to the damage and cost of key characters. We've increased the damage of Rajasika characters to make them more competitive, while reducing the damage of Satwika characters to make them less overpowered. We've also adjusted the cost of Satwika characters to make them more accessible. Additionally, we've tweaked the healing and damage reduction of Yudhistira to make him more viable. Finally, we've increased the scale value of Angkara to make it more impactful.\",\n  \"stw_yudhistira_hp\": 120,\n  \"stw_yudhistira_dmg\": 35,\n  \"stw_yudhistira_dr\": 25,\n  \"stw_yudhistira_heal\": 25,\n  \"stw_yudhistira_cost_satwika\": 2,\n  \"stw_yudhistira_cost_univ\": 0,\n  \"stw_arjuna_hp\": 100,\n  \"stw_arjuna_pasupati_dmg\": 55,\n  \"stw_arjuna_pasupati_cost\": 2,\n  \"rjs_balarama_hp\": 80,\n  \"rjs_balarama_dmg\": 40,\n  \"rjs_balarama_cost\": 2,\n  \"rjs_karna_hp\": 100,\n  \"rjs_karna_dmg\": 60,\n  \"rjs_karna_recoil\": 15,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 100,\n  \"tms_sengkuni_dmg\": 30,\n  \"tms_sengkuni_mill\": 2,\n  \"tms_sengkuni_cost_tamasika\": 2,\n  \"tms_sengkuni_cost_univ\": 0,\n  \"tms_duryodana_hp\": 140,\n  \"tms_duryodana_angkara_dmg\": 45,\n  \"tms_duryodana_scale_value\": 6,\n  \"tms_duryodana_angkara_cost\": 3\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 80,
+          "lore": {
+            "feasible": false,
+            "n_satisfied": 17,
+            "violated": [
+              "L5"
+            ],
+            "total_violation": 1.0
+          }
+        },
+        {
+          "temperature": 0.0,
+          "seed": 20260801,
+          "ok": true,
+          "wall_latency_s": 58.54620833299987,
+          "total_duration_s": 58.492871625,
+          "load_duration_s": 0.012497041,
+          "prompt_eval_count": 1965,
+          "eval_count": 455,
+          "eval_duration_s": 58.329585,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"To balance the game, we've made adjustments to the damage and cost of key characters. We've increased the damage of Rajasika characters to make them more competitive, while reducing the damage of Satwika characters to make them less overpowered. We've also adjusted the cost of Satwika characters to make them more accessible. Additionally, we've tweaked the healing and damage reduction of Yudhistira to make him more viable. Finally, we've increased the scale value of Angkara to make it more impactful.\",\n  \"stw_yudhistira_hp\": 120,\n  \"stw_yudhistira_dmg\": 35,\n  \"stw_yudhistira_dr\": 25,\n  \"stw_yudhistira_heal\": 25,\n  \"stw_yudhistira_cost_satwika\": 2,\n  \"stw_yudhistira_cost_univ\": 0,\n  \"stw_arjuna_hp\": 100,\n  \"stw_arjuna_pasupati_dmg\": 55,\n  \"stw_arjuna_pasupati_cost\": 2,\n  \"rjs_balarama_hp\": 80,\n  \"rjs_balarama_dmg\": 40,\n  \"rjs_balarama_cost\": 2,\n  \"rjs_karna_hp\": 100,\n  \"rjs_karna_dmg\": 60,\n  \"rjs_karna_recoil\": 15,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 100,\n  \"tms_sengkuni_dmg\": 30,\n  \"tms_sengkuni_mill\": 2,\n  \"tms_sengkuni_cost_tamasika\": 2,\n  \"tms_sengkuni_cost_univ\": 0,\n  \"tms_duryodana_hp\": 140,\n  \"tms_duryodana_angkara_dmg\": 45,\n  \"tms_duryodana_scale_value\": 6,\n  \"tms_duryodana_angkara_cost\": 3\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 80,
+          "lore": {
+            "feasible": false,
+            "n_satisfied": 17,
+            "violated": [
+              "L5"
+            ],
+            "total_violation": 1.0
+          }
+        },
+        {
+          "temperature": 0.0,
+          "seed": 20260801,
+          "ok": true,
+          "wall_latency_s": 55.559787208000216,
+          "total_duration_s": 55.537396709,
+          "load_duration_s": 0.000674292,
+          "prompt_eval_count": 1965,
+          "eval_count": 455,
+          "eval_duration_s": 55.409456,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"To balance the game, we've made adjustments to the damage and cost of key characters. We've increased the damage of Rajasika characters to make them more competitive, while reducing the damage of Satwika characters to make them less overpowered. We've also adjusted the cost of Satwika characters to make them more accessible. Additionally, we've tweaked the healing and damage reduction of Yudhistira to make him more viable. Finally, we've increased the scale value of Angkara to make it more impactful.\",\n  \"stw_yudhistira_hp\": 120,\n  \"stw_yudhistira_dmg\": 35,\n  \"stw_yudhistira_dr\": 25,\n  \"stw_yudhistira_heal\": 25,\n  \"stw_yudhistira_cost_satwika\": 2,\n  \"stw_yudhistira_cost_univ\": 0,\n  \"stw_arjuna_hp\": 100,\n  \"stw_arjuna_pasupati_dmg\": 55,\n  \"stw_arjuna_pasupati_cost\": 2,\n  \"rjs_balarama_hp\": 80,\n  \"rjs_balarama_dmg\": 40,\n  \"rjs_balarama_cost\": 2,\n  \"rjs_karna_hp\": 100,\n  \"rjs_karna_dmg\": 60,\n  \"rjs_karna_recoil\": 15,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 100,\n  \"tms_sengkuni_dmg\": 30,\n  \"tms_sengkuni_mill\": 2,\n  \"tms_sengkuni_cost_tamasika\": 2,\n  \"tms_sengkuni_cost_univ\": 0,\n  \"tms_duryodana_hp\": 140,\n  \"tms_duryodana_angkara_dmg\": 45,\n  \"tms_duryodana_scale_value\": 6,\n  \"tms_duryodana_angkara_cost\": 3\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 80,
+          "lore": {
+            "feasible": false,
+            "n_satisfied": 17,
+            "violated": [
+              "L5"
+            ],
+            "total_violation": 1.0
+          }
+        },
+        {
+          "temperature": 0.0,
+          "seed": 20260801,
+          "ok": true,
+          "wall_latency_s": 63.11604445900002,
+          "total_duration_s": 63.0816765,
+          "load_duration_s": 0.0005985,
+          "prompt_eval_count": 1965,
+          "eval_count": 455,
+          "eval_duration_s": 62.953807,
+          "done_reason": "stop",
+          "thinking_present": false,
+          "response_raw": "{\n  \"rationale\": \"To balance the game, we've made adjustments to the damage and cost of key characters. We've increased the damage of Rajasika characters to make them more competitive, while reducing the damage of Satwika characters to make them less overpowered. We've also adjusted the cost of Satwika characters to make them more accessible. Additionally, we've tweaked the healing and damage reduction of Yudhistira to make him more viable. Finally, we've increased the scale value of Angkara to make it more impactful.\",\n  \"stw_yudhistira_hp\": 120,\n  \"stw_yudhistira_dmg\": 35,\n  \"stw_yudhistira_dr\": 25,\n  \"stw_yudhistira_heal\": 25,\n  \"stw_yudhistira_cost_satwika\": 2,\n  \"stw_yudhistira_cost_univ\": 0,\n  \"stw_arjuna_hp\": 100,\n  \"stw_arjuna_pasupati_dmg\": 55,\n  \"stw_arjuna_pasupati_cost\": 2,\n  \"rjs_balarama_hp\": 80,\n  \"rjs_balarama_dmg\": 40,\n  \"rjs_balarama_cost\": 2,\n  \"rjs_karna_hp\": 100,\n  \"rjs_karna_dmg\": 60,\n  \"rjs_karna_recoil\": 15,\n  \"rjs_karna_cost\": 2,\n  \"tms_sengkuni_hp\": 100,\n  \"tms_sengkuni_dmg\": 30,\n  \"tms_sengkuni_mill\": 2,\n  \"tms_sengkuni_cost_tamasika\": 2,\n  \"tms_sengkuni_cost_univ\": 0,\n  \"tms_duryodana_hp\": 140,\n  \"tms_duryodana_angkara_dmg\": 45,\n  \"tms_duryodana_scale_value\": 6,\n  \"tms_duryodana_angkara_cost\": 3\n}",
+          "validation": {
+            "json_valid": true,
+            "complete": true,
+            "within_bounds": true,
+            "missing_keys": [],
+            "non_integer_keys": [],
+            "out_of_bounds_keys": [],
+            "extra_keys": []
+          },
+          "rationale_word_count": 80,
+          "lore": {
+            "feasible": false,
+            "n_satisfied": 17,
+            "violated": [
+              "L5"
+            ],
+            "total_violation": 1.0
+          }
+        }
+      ],
+      "summary": {
+        "calls_ok": {
+          "count": 20,
+          "n": 20,
+          "rate": 1.0,
+          "wilson_ci_95": [
+            0.8388748419471808,
+            1.0
+          ]
+        },
+        "json_valid": {
+          "count": 20,
+          "n": 20,
+          "rate": 1.0,
+          "wilson_ci_95": [
+            0.8388748419471808,
+            1.0
+          ]
+        },
+        "complete": {
+          "count": 20,
+          "n": 20,
+          "rate": 1.0,
+          "wilson_ci_95": [
+            0.8388748419471808,
+            1.0
+          ]
+        },
+        "within_bounds": {
+          "count": 20,
+          "n": 20,
+          "rate": 1.0,
+          "wilson_ci_95": [
+            0.8388748419471808,
+            1.0
+          ]
+        },
+        "lore_feasible": {
+          "count": 6,
+          "n": 20,
+          "rate": 0.3,
+          "wilson_ci_95": [
+            0.14547724486760433,
+            0.5189728183535234
+          ]
+        },
+        "within_bounds_and_lore_feasible": {
+          "count": 6,
+          "n": 20,
+          "rate": 0.3,
+          "wilson_ci_95": [
+            0.14547724486760433,
+            0.5189728183535234
+          ]
+        },
+        "lore_violations_per_complete_proposal": {
+          "n": 20,
+          "mean": 0.95,
+          "median": 1.0,
+          "min": 0,
+          "max": 2
+        },
+        "wall_latency_s": {
+          "n": 20,
+          "mean": 72.20931929595001,
+          "median": 73.59984689549992,
+          "min": 52.84382204199983,
+          "max": 83.57798633399989
+        },
+        "output_tokens": {
+          "n": 20,
+          "mean": 426,
+          "median": 424.0,
+          "min": 399,
+          "max": 491
+        },
+        "output_tokens_per_s": {
+          "n": 20,
+          "mean": 5.978618093723698,
+          "median": 5.7627380638994605,
+          "min": 5.365016254600787,
+          "max": 8.31169109612717
+        },
+        "determinism": {
+          "calls_ok": 5,
+          "n": 5,
+          "distinct_outputs": 1,
+          "all_identical": true
+        }
+      }
+    }
+  }
+}
