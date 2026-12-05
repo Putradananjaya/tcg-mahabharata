@@ -42,7 +42,7 @@
 | Langkah | Status | Bukti |
 |---|---|---|
 | 1. Fungsi statistik | selesai | `src/metrics/inference.py`; 35 test di `tests/test_inference.py`, dicocokkan dengan scipy 1.18.1, statsmodels 0.15.0, dan enumerasi langsung |
-| 2. Pembanding | belum | |
+| 2. Pembanding | selesai | `src/optim/ideahci_baselines.py`; 32 test di `tests/test_ideahci_baselines.py` |
 | 3. Runner pembanding | belum | |
 | 4. Runner LLM | belum | |
 | 5. Analisis | belum | |
