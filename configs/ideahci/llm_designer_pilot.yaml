@@ -1,0 +1,41 @@
+# IDEAHCI-1 Langkah 5 (docs/FASE_IDEAHCI_1_SPEC.md): pilot of the LLM balance
+# designer. DIAGNOSTIC, not a paper claim: one seed per mode, so no comparison
+# between modes is allowed. Checks that the loop runs end to end with the real
+# model and simulator, and measures time per iteration for Fase 2 planning.
+#
+# Like the other configs in this repo, this file documents the run; the
+# runner and src/agents_llm/balance_designer.py define the same constants.
+
+extends: ../base.yaml
+
+experiment:
+  id: ideahci_llm_designer_pilot
+  runner: experiments/ideahci/llm_designer_pilot.py
+  designer: src/agents_llm/balance_designer.py::run_balance_designer
+
+model:
+  tag: "qwen3.5:9b"             # human decision 2026-12-05
+  server: ollama (/api/generate)
+  think: false
+  temperature: 0.7
+  num_ctx: 12288                # human decision 2026-12-05
+  num_predict: 1024
+
+runs:
+  modes: [none, sim, sim_lore]
+  theta_start: src.simulator.fitness.SMART_START
+  run_seed: 20261205            # shared by all modes; fixed before running
+  llm_seed: run_seed + iteration
+
+designer:
+  k_max: 10                     # human decision 2026-12-05 (mode "none": 1 proposal)
+  n_feedback: 2000              # games per cell for in-loop feedback, eval seed = run_seed for every iteration
+  parity_band_pp: 10.0          # human decision 2026-12-05 (src.simulator.theta_evaluator)
+  parity_weights: [1.0, 1.0, 0.0]   # human decision 2026-12-05
+  stop_rule: in bounds AND lore-feasible AND balanced (same for every mode)
+  selection: Deb (lore-feasible first; then lowest parity_score; infeasible by lowest total_violation; ties earliest)
+  n_validate: 20000             # N_MATCH, final check of the picked proposal
+  validation_seed: run_seed + 10000000
+
+output:
+  artifact: results/ideahci/llm_designer_pilot.json   # every raw reply stored unchanged
