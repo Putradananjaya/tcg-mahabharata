@@ -43,10 +43,12 @@ from src.agents_llm.ollama_client import (  # noqa: E402
     list_models, server_version, show_model, unload,
 )
 from src.agents_llm.theta_schema import theta_json_schema, validate_theta_response  # noqa: E402
-from src.constraints.lore import (  # noqa: E402
-    _RAJASIKA_DMG_KEYS, _RAJASIKA_HP_KEYS, _SATWIKA_DMG_KEYS, _SATWIKA_HP_KEYS,
-    LORE_CONSTRAINTS, feasibility_report,
+# The prompt text lives in src.agents_llm.prompts since Fase IDEAHCI-1; it is
+# byte-identical to the prompt this run used (tests/test_prompts.py).
+from src.agents_llm.prompts import (  # noqa: E402
+    RATIONALE_MAX_WORDS, SYSTEM_PROMPT, balance_view, build_initial_prompt,
 )
+from src.constraints.lore import feasibility_report  # noqa: E402
 from src.infrastructure.provenance import run_provenance  # noqa: E402
 from src.metrics.winrate import wilson_ci  # noqa: E402
 from src.simulator.fitness import BOUNDS, SMART_START  # noqa: E402
@@ -57,8 +59,6 @@ CONFIG = "configs/ideahci/llm_smoke_test.yaml"
 ARTIFACT = ROOT / "results" / "ideahci" / "llm_smoke_test.json"
 BALANCE_ARTIFACT = "results/ideahci/exp03_balance_matrix_v2.json"
 BALANCE_LABEL = "smart_start"
-FACTIONS = ("SATWIKA", "RAJASIKA", "TAMASIKA")
-
 # think=False disables qwen3.5's thinking mode; None omits the field for
 # llama3.1, which has no thinking mode.
 CANDIDATE_MODELS = (
@@ -74,29 +74,6 @@ NUM_CTX = 8192                  # context window (tokens)
 NUM_PREDICT = 1024              # cap on output tokens per call
 CALL_TIMEOUT_S = 900
 KEEP_ALIVE = "10m"
-RATIONALE_MAX_WORDS = 120
-
-SYSTEM_PROMPT = (
-    "You are a game-balance designer for a three-faction trading card game based on the "
-    "Mahabharata. You propose integer values for card parameters. Reply with the requested "
-    "JSON object only."
-)
-
-PARAMETER_GLOSSARY = (
-    "Parameter names have the form <faction>_<character>_<quantity>. Factions: stw = SATWIKA, "
-    "rjs = RAJASIKA, tms = TAMASIKA. Each faction deck holds two characters.\n"
-    "- hp: maximum hit points of the character\n"
-    "- dmg: base damage of the character's attack (pasupati_dmg = Arjuna's Panah Pasupati attack; "
-    "angkara_dmg = Duryodana's Angkara attack)\n"
-    "- dr: flat reduction applied to every attack the character receives\n"
-    "- heal: HP that Yudhistira's Sabda Rahayu attack restores to the attacker's own active "
-    "character, never above its maximum HP\n"
-    "- cost / cost_<type>: prana (energy) the attack costs; cost_univ can be paid with any prana\n"
-    "- recoil: damage Karna's attack deals to Karna himself\n"
-    "- mill: cards Sengkuni's attack moves from the opponent's deck to their discard pile\n"
-    "- scale_value: bonus damage of Angkara per card in the opponent's discard pile"
-)
-
 
 def load_balance_context() -> dict:
     """Measured payoff matrix and marginal win rates for SMART_START, from the Langkah 3 artifact."""
@@ -105,46 +82,11 @@ def load_balance_context() -> dict:
         raise SystemExit(f"Missing {BALANCE_ARTIFACT}. Run experiments/ideahci/exp03_balance_matrix_v2.py first.")
     artifact = json.loads(path.read_text())
     results = artifact["results"][BALANCE_LABEL]
-    return {
-        "N_MATCH": artifact["N_MATCH"],
-        "payoff": {key: cell["win_rate"] for key, cell in results["payoff_matrix"].items()},
-        "marginal": results["marginal_win_rates"],
-    }
-
-
-def build_prompt(theta: dict, bounds: dict, balance: dict) -> str:
-    """The single fixed user prompt used for every call in this smoke test."""
-    lines = ["## Game", PARAMETER_GLOSSARY, "", "## Current parameters", json.dumps(theta, indent=1), ""]
-    lines.append("## Allowed range for each parameter (inclusive integers)")
-    lines += [f"- {name}: {low}..{high}" for name, (low, high) in bounds.items()]
-    lines += ["", "## Lore constraints (every one must hold)"]
-    lines += [f"- {c.id}: {c.expr} -- {c.rationale} ({c.source})" for c in LORE_CONSTRAINTS]
-    # L16/L17 refer to faction means; spell out which keys they average (from lore.py itself).
-    lines.append(
-        "In L16 and L17: Satwika HP = " + " and ".join(_SATWIKA_HP_KEYS)
-        + "; Rajasika HP = " + " and ".join(_RAJASIKA_HP_KEYS)
-        + "; Satwika damage = " + " and ".join(_SATWIKA_DMG_KEYS)
-        + "; Rajasika damage = " + " and ".join(_RAJASIKA_DMG_KEYS) + "."
+    return balance_view(
+        {key: cell["win_rate"] for key, cell in results["payoff_matrix"].items()},
+        results["marginal_win_rates"],
+        artifact["N_MATCH"],
     )
-    lines += ["", f"## Current measured balance (row faction's win rate against the column faction, "
-                  f"{balance['N_MATCH']} games per pair)"]
-    for row in FACTIONS:
-        for col in FACTIONS:
-            if row != col:
-                lines.append(f"- {row} vs {col}: {balance['payoff'][f'{row}_vs_{col}'] * 100:.1f}%")
-    lines.append("Average win rate against the other two factions: " + ", ".join(
-        f"{name} {rate * 100:.1f}%" for name, rate in balance["marginal"].items()))
-    lines += [
-        "",
-        "## Task",
-        "Propose a revised value for all 25 parameters such that:",
-        "1. every value is an integer inside its allowed range;",
-        "2. every lore constraint holds;",
-        "3. the three factions move toward equal win rates against each other.",
-        f"First write `rationale` (at most {RATIONALE_MAX_WORDS} words) explaining the main changes, "
-        "then give all 25 parameter values.",
-    ]
-    return "\n".join(lines)
 
 
 def one_call(candidate: dict, prompt: str, schema: dict, temperature: float, seed: int, host: str) -> dict:
@@ -282,7 +224,7 @@ def main():
     version, available = preflight(host)
     balance = load_balance_context()
     schema = theta_json_schema(BOUNDS)
-    prompt = build_prompt(SMART_START, BOUNDS, balance)
+    prompt = build_initial_prompt(SMART_START, BOUNDS, balance)
     calls_per_model = 1 + N_CALLS + N_DETERMINISM_CALLS
     print(f"Ollama {version} at {host}. {len(CANDIDATE_MODELS)} model(s) x {calls_per_model} calls "
           f"(1 warm-up + {N_CALLS} sampled + {N_DETERMINISM_CALLS} determinism).")
