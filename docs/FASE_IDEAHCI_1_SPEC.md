@@ -41,6 +41,21 @@
 >    ~100%; skor paritas memilih usulan dengan satu matchup 100%/0% di atas usulan yang
 >    matchup terburuknya 34 poin. Waktu: 62 menit untuk 3 mode, panggilan LLM 96–288 detik.
 
+## Status: SELESAI (2026-12-05)
+
+| Langkah | Status | Bukti |
+|---|---|---|
+| 1. Evaluator θ | selesai | `src/simulator/theta_evaluator.py` (commit `4599ba2`); exp03 v2 dijalankan ulang: `wins` dan `n` identik di 18 sel |
+| 2. Prompt dan umpan balik | selesai | `src/agents_llm/prompts.py` (commit `f4c6a35`); sha256 prompt smoke test tetap `813804f86d50…` |
+| 3. Loop designer | selesai | `src/agents_llm/balance_designer.py` (commit `2717722`; desain v2 di commit `9209b81`) |
+| 4. Unit test | selesai | 229 test lulus di venv Mac setelah desain v2 |
+| 5. Pilot di Mac | selesai | pilot 1 (desain v1): `results/ideahci/llm_designer_pilot.json`; pilot 2 (desain v2): `results/ideahci/llm_designer_pilot2.json` |
+| 6. Dokumentasi | selesai | dua entri pilot di bagian Diagnostics `CLAIMS_LEDGER.md`; tabel ini |
+
+Catatan: aturan pemilihan di §3 (`parity_score` sebagai penentu utama) sudah digantikan
+keputusan 7d, dan perkiraan waktu pilot di §5 (~20 menit) meleset: pilot 1 butuh 62 menit,
+pilot 2 sekitar 36 menit. Teks aslinya dibiarkan sebagai rencana awal.
+
 ---
 
 ## 0. Konteks dan batas fase

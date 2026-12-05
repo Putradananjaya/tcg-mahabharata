@@ -435,3 +435,28 @@ finding.
   Fase 2 run. Design v2 is piloted by `experiments/ideahci/llm_designer_pilot2.py`
   with the same seed so the two pilots can be read side by side, still as
   diagnostics.
+- **IDEA HCI 2027, second designer pilot (design v2)**:
+  `experiments/ideahci/llm_designer_pilot2.py` (at commit `6aff19f`) ->
+  `results/ideahci/llm_designer_pilot2.json`. Same run seed (20261205), model
+  and K_MAX as the first pilot, with design v2 (at most 5 changes per
+  proposal, anchor = best so far, step-like outcome note;
+  docs/FASE_IDEAHCI_1_SPEC.md decision 7). Diagnostic only (one seed per mode):
+  no comparison between modes may be cited. What it showed, read from the
+  artifact: no run reached the +-10pp band (final validation of the selected
+  proposal at n=20000/cell, largest deviation: none 49.7pp, its only proposal;
+  sim 34.8pp, iteration 9; sim_lore 13.9pp, iteration 7); usable proposals
+  changed 2.4-2.6 parameters on average (max 5) and no proposal was rejected for
+  exceeding the limit; the anchor moved to iterations 1, 2, 4 and 7 in
+  sim_lore and to 1 and 9 in sim. Lore-feasible usable proposals: sim 3/9,
+  sim_lore 7/9 (none 1/1); in sim, iteration 3 had the run's smallest in-loop
+  deviation (11.3pp at n=2000/cell) but violated L1 and L8, and all 6 of
+  sim's infeasible proposals violated L1. 2 of the 20 replies in sim and
+  sim_lore were unusable (sim iteration 6, sim_lore iteration 9): both stopped
+  at the 1024-token output cap (`done_reason: "length"`) while still writing
+  the rationale (2903 and 2605 characters), so the JSON was cut off and the
+  validator rejected it without repair. 6 of the 19 usable replies exceeded
+  the 120-word rationale limit (140-331 words), and the single none reply
+  used 928 of 1024 output tokens. All three modes ran in one session without
+  interruption, 35.6 min in total; mean LLM latency 87-113 s per call;
+  largest prompt 4760 tokens (num_ctx 12288). How to handle the output cap is
+  an open decision for the Fase 2 spec.
