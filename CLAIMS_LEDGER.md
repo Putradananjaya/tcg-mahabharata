@@ -419,6 +419,22 @@ artifact's 40.85 (or 40.8 at one decimal).
 | Secondary (Holm over 5): `sim` - `none` -18.21 pp [-28.54, -7.88], `sim` lower in 9/10, W = 2, p = 0.0059, Holm p = 0.0156, r = -0.93, significant (simulation feedback helps); `sim_lore` - `rs@10` +7.55 [-4.86, +19.96], 3/10, W = 14, p = 0.1934, Holm p = 0.1934, r = +0.49, not significant; `sim_lore` - `rls@100` +27.63 [+17.24, +38.02], 1/10, W = 1, p = 0.0039, Holm p = 0.0156, r = +0.96, significant; `sim_lore` - `rs@100` +19.79 [+10.87, +28.70], 1/10, W = 1, p = 0.0039, Holm p = 0.0156, r = +0.96, significant; `sim_lore` - `nsga2@100` +25.52 [+15.45, +35.60], 0/10, W = 0, p = 0.0020, Holm p = 0.0098, r = +1.00, significant. The baselines did not simulate lore-infeasible candidates (spec decision 2), an advantage that must be stated next to these results | `configs/ideahci/analyze_phase2.yaml` | `experiments/ideahci/analyze_phase2.py` | `results/ideahci/phase2_analysis.json` (`comparisons.secondary`) | 10 pairs each | verified |
 | LLM replies (num_predict 2048): `none` 10/10 usable; `sim` 92 usable of 99 replies (2 cut off at the output cap, 5 rejected for more than 5 changes); `sim_lore` 96 of 100 (1 cut off, 3 rejected); no failed calls; mean latency per call 73.2 s (`none`), 91.5 s (`sim`), 88.6 s (`sim_lore`); largest prompt 5,247 tokens (num_ctx 12,288) | `configs/ideahci/exp_phase2_llm.yaml` | `experiments/ideahci/exp_phase2_llm.py` | `results/ideahci/phase2_analysis.json` (`llm_replies`) | 10 per mode | verified |
 
+## Paper IDEA HCI 2027 — Fase IDEAHCI-3 (explanations, pre-registered)
+
+Planned rows for docs/FASE_IDEAHCI_3_SPEC.md, added with the rule-based reader
+(step 1), before the reader meets the blind-annotated test set or any Fase 2
+rationale. Phrased as questions; rewritten with the exact numbers, or retracted,
+whichever way the results go (spec step 5). Unit = run (10 seeds per mode);
+per-mode mean +/- 95% t-interval; paired comparisons sim_lore vs sim by exact
+Wilcoxon, Holm over the 3 tests.
+
+| Claim (paper text) | Config | Runner script | Artifact (results/) | Seeds | Status |
+|---|---|---|---|---|---|
+| Accuracy of the rule-based reader against the researcher's blind annotations of 13 held-out pilot-2 rationales: precision and recall for change claims (parameter + direction) and for lore claims; threshold 0.80 for both (spec decision 5) | - | `experiments/ideahci/validate_phase3_reader.py` | `results/ideahci/phase3_reader_validation.json` | 13 rationales | planned |
+| Q1: do the changes the rationales state match the changes made (direction accuracy; value accuracy and coverage descriptive), per mode; does `sim_lore` differ from `sim`? | `configs/ideahci/analyze_phase3.yaml` | `experiments/ideahci/analyze_phase3.py` | `results/ideahci/phase3_explanations.json` | 10 per mode | planned |
+| Q2: are the lore constraints the rationales claim to satisfy actually satisfied, per mode; does `sim_lore` differ from `sim`? | `configs/ideahci/analyze_phase3.yaml` | `experiments/ideahci/analyze_phase3.py` | `results/ideahci/phase3_explanations.json` | 10 per mode | planned |
+| Q3: what share of proposals lowers the in-loop largest deviation below its anchor's, per mode; does `sim_lore` differ from `sim`? | `configs/ideahci/analyze_phase3.yaml` | `experiments/ideahci/analyze_phase3.py` | `results/ideahci/phase3_explanations.json` | 10 per mode | planned |
+
 ## Status legend
 
 - `planned` — config exists, runner does not yet.
