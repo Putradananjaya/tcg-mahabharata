@@ -38,12 +38,26 @@
 >    (§1.1); Q2 hanya menghitung klaim "terpenuhi" (§1.2); hanya alasan dari usulan yang
 >    dipakai yang dinilai (§0); Holm tetap atas 3 uji apa pun hasil validasi (§3).
 
+> 8. **Perubahan cara penandaan data uji (keputusan manusia, 2026-12-06 02:29 WITA)**, setelah
+>    pembaca teks dikunci (commit Langkah 1) dan sebelum validasi dijalankan. Peneliti
+>    menyatakan tidak mampu menilai ke-13 alasan sendiri. Karena itu penandaan **tidak lagi
+>    dibuat buta oleh peneliti**: penandaan awal dibuat oleh agent (Claude) — pihak yang juga
+>    menyusun pembaca teks — dengan membaca teks langsung sesuai codebook, tanpa menjalankan
+>    pembaca teks; setiap baris memuat kutipan bukti di kolom `catatan`; peneliti memeriksa setiap
+>    baris dan boleh mengubah atau menghapusnya. Tiga teks uji (`pilot2:none:1`, `pilot2:sim:4`,
+>    `pilot2:sim:5`) juga sempat terbaca agent lewat tempelan terminal sebelum keputusan ini.
+>    **Konsekuensi yang wajib ditulis di paper:** validasi tidak independen dari penyusun pembaca
+>    teks, sehingga presisi dan recall dilaporkan sebagai *cek konsistensi*, bukan perkiraan
+>    akurasi yang independen; kemungkinan bias ke atas. Ambang 0,80 tetap dipakai untuk keputusan
+>    lulus/tidak dengan label tersebut. Agent menyarankan alternatif (Q1–Q2 tanpa validasi, atau
+>    hanya Q3); peneliti memilih jalan ini.
+
 ## Status: DISETUJUI (2026-12-06), sedang berjalan
 
 | Langkah | Status | Bukti |
 |---|---|---|
 | 1. Pembaca teks | selesai (dikunci) | `src/agents_llm/rationale_claims.py`; 21 test dengan kalimat fixture di `tests/test_rationale_claims.py`; disusun dari 21 alasan pilot 1 dan 6 alasan pilot 2 yang sudah terbaca; baris `planned` Fase 3 di `CLAIMS_LEDGER.md` |
-| 2. Lembar penandaan | lembar siap, penandaan belum | `docs/ideahci/PHASE3_CODEBOOK.md`, `experiments/ideahci/make_phase3_annotation_sheet.py`; pembagian data di `src/infrastructure/ideahci_phase3.py` (2 test) |
+| 2. Lembar penandaan | penandaan awal agent siap, verifikasi peneliti belum | `docs/ideahci/PHASE3_CODEBOOK.md`, `experiments/ideahci/make_phase3_annotation_sheet.py`, `experiments/ideahci/annotate_phase3.py`; pembagian data di `src/infrastructure/ideahci_phase3.py` (2 test); `annotations/ideahci/phase3_annotations.csv`: 53 baris dari agent dengan bukti (keputusan 8) |
 | 3. Validasi pembaca | belum | |
 | 4. Analisis Fase 3 | belum | |
 | 5. Dokumentasi | belum | |
