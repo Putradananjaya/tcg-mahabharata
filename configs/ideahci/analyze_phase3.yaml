@@ -1,0 +1,33 @@
+# IDEAHCI-3 Langkah 4 (docs/FASE_IDEAHCI_3_SPEC.md 1 and 3): analysis of the LLM's explanations.
+#
+# Documents the run; experiments/ideahci/analyze_phase3.py,
+# src/metrics/phase3_scoring.py and the locked reader define the same rules.
+
+extends: ../base.yaml
+
+experiment:
+  id: ideahci_phase3_explanations
+  runner: experiments/ideahci/analyze_phase3.py
+  inputs:                         # read only; no simulation, no LLM
+    - results/ideahci/phase2_llm.json              # 198 usable proposals and their rationales
+    - results/ideahci/phase3_reader_validation.json
+    - src/agents_llm/rationale_claims.py           # locked reader
+
+measures:                         # spec 1; unit = run, items pooled over the run's usable proposals
+  q1_direction_accuracy: change claims whose parameter changed (vs the anchor) in the claimed direction
+  q1_value_accuracy: stated values equal to the new value (claims with a value only)
+  q1_coverage: changed parameters named by a change claim
+  q1_unspecific_per_proposal: faction-level statements per proposal
+  q2_lore_claim_accuracy: lore codes claimed satisfied that the proposal satisfies
+  q3_improved_share: proposals whose in-loop largest deviation is below the anchor's
+  undefined: a run with no item for a measure is left out of that measure's mean and counted (spec 1.4)
+
+inference:                        # decisions 6 and 9 (human, 2026-12-06)
+  per_mode: mean +/- 95% t-interval over runs
+  reader_check: change claims failed the 0.80 threshold (recall), read strictly -> Q1 and Q2 descriptive only
+  q3: sim_lore vs sim, exact Wilcoxon paired by seed; family of 3 kept -> Holm bound 3p
+  alpha: 0.05
+
+figure: figures/ideahci/phase3_explanations   # PNG 300 dpi + PDF; dots = runs, mean +/- 95% CI t
+output:
+  artifact: results/ideahci/phase3_explanations.json

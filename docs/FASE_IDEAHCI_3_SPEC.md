@@ -52,6 +52,14 @@
 >    lulus/tidak dengan label tersebut. Agent menyarankan alternatif (Q1–Q2 tanpa validasi, atau
 >    hanya Q3); peneliti memilih jalan ini.
 
+> 9. **Tafsir aturan ambang (keputusan manusia, 2026-12-06, sesudah hasil validasi terlihat):**
+>    pembaca lulus untuk klaim lore (presisi 0,91, recall 0,95) tetapi tidak untuk klaim
+>    perubahan (presisi 0,86, recall 0,61). Aturan "kalau tidak lulus, Q1 dan Q2 deskriptif"
+>    dibaca **ketat**: Q1 **dan** Q2 hanya deskriptif; hanya Q3 yang diuji. Tafsir ketat dipilih
+>    justru karena keputusan ini diambil setelah hasil terlihat. Keluarga 3 uji dipertahankan:
+>    karena Q1 dan Q2 tidak diuji, p Holm untuk Q3 dibatasi atas oleh 3p (Bonferroni), dan
+>    batas itu yang dipakai.
+
 ## Status: DISETUJUI (2026-12-06), sedang berjalan
 
 | Langkah | Status | Bukti |
@@ -59,7 +67,7 @@
 | 1. Pembaca teks | selesai (dikunci) | `src/agents_llm/rationale_claims.py`; 21 test dengan kalimat fixture di `tests/test_rationale_claims.py`; disusun dari 21 alasan pilot 1 dan 6 alasan pilot 2 yang sudah terbaca; baris `planned` Fase 3 di `CLAIMS_LEDGER.md` |
 | 2. Lembar penandaan | selesai (penandaan awal agent, diverifikasi peneliti tanpa perubahan, commit `cbe0449`; commit `8b65194` kosong, dibuat sebelum penandaan terpasang) | `docs/ideahci/PHASE3_CODEBOOK.md`, `experiments/ideahci/make_phase3_annotation_sheet.py`, `experiments/ideahci/annotate_phase3.py`; pembagian data di `src/infrastructure/ideahci_phase3.py` (2 test); `annotations/ideahci/phase3_annotations.csv`: 53 baris dari agent dengan bukti (keputusan 8) |
 | 3. Validasi pembaca | kode siap, run di Mac belum | `experiments/ideahci/validate_phase3_reader.py` |
-| 4. Analisis Fase 3 | belum | |
+| 4. Analisis Fase 3 | kode siap, run di Mac belum | `experiments/ideahci/analyze_phase3.py`, `configs/ideahci/analyze_phase3.yaml`; ukuran per usulan dan per run di `src/metrics/phase3_scoring.py` (5 test) |
 | 5. Dokumentasi | belum | |
 
 ---
