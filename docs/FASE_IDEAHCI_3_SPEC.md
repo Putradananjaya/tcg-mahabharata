@@ -38,12 +38,12 @@
 >    (§1.1); Q2 hanya menghitung klaim "terpenuhi" (§1.2); hanya alasan dari usulan yang
 >    dipakai yang dinilai (§0); Holm tetap atas 3 uji apa pun hasil validasi (§3).
 
-## Status: DISETUJUI (2026-12-06), belum ada run
+## Status: DISETUJUI (2026-12-06), sedang berjalan
 
 | Langkah | Status | Bukti |
 |---|---|---|
 | 1. Pembaca teks | belum | |
-| 2. Lembar penandaan | belum | |
+| 2. Lembar penandaan | lembar siap, penandaan belum | `docs/ideahci/PHASE3_CODEBOOK.md`, `experiments/ideahci/make_phase3_annotation_sheet.py`; pembagian data di `src/infrastructure/ideahci_phase3.py` (2 test) |
 | 3. Validasi pembaca | belum | |
 | 4. Analisis Fase 3 | belum | |
 | 5. Dokumentasi | belum | |
