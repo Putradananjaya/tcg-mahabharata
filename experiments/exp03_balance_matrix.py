@@ -58,23 +58,15 @@ from src.metrics.nash_averaging import nash_average
 from src.metrics.payoff_matrix import build_payoff_matrix
 from src.metrics.restricted_play import restricted_play_depth
 from src.simulator.determinism import seed_everything
-from src.simulator.fitness import SMART_START, build_faction_decks, run_simulation, run_simulation_multi
+from src.simulator.fitness import SMART_START, build_faction_decks, run_simulation
+# build_rank_map and the match wiring moved to src.simulator.theta_evaluator
+# (Fase IDEAHCI-1) so the LLM balance designer measures balance with the same
+# code; behavior here is unchanged.
+from src.simulator.theta_evaluator import FACTIONS, build_rank_map, make_play_match_fn
 
 N_MATCH = 20000  # see CLAIMS_LEDGER.md "Win-rate reporting standard"
 BASE_SEED = 20260801
-FACTIONS = ["SATWIKA", "RAJASIKA", "TAMASIKA"]
 ROOT = Path(__file__).resolve().parent.parent
-
-
-def build_rank_map(faction_deck: dict) -> dict:
-    """attack name -> rank (0 = that card's own highest base_damage attack),
-    matching Player.attack()'s own sort key exactly."""
-    rank_map = {}
-    for card in faction_deck["cards"]:
-        sorted_attacks = sorted(card["attacks"], key=lambda a: a.get("base_damage", 0), reverse=True)
-        for rank, atk in enumerate(sorted_attacks):
-            rank_map[atk["name"]] = rank
-    return rank_map
 
 
 def run_pipeline(params: dict, label: str, seed_offset: int, figures_dir: Path = ROOT / "figures") -> dict:
@@ -95,31 +87,10 @@ def run_pipeline(params: dict, label: str, seed_offset: int, figures_dir: Path =
     match_results = []  # (winner, loser) for Elo/Bradley-Terry, mirrors excluded
     rank_counts = {name: {} for name in FACTIONS}  # {faction: {rank: count}}
 
-    def play_match_fn(row: str, col: str, seed: int) -> int:
-        seed_everything(seed)
-        # run_simulation_multi identifies the winner by comparing name
-        # strings (see rules_spec.md section 4.5) -- for a mirror match
-        # (row == col) that's ambiguous by construction (both sides share a
-        # name), so give the two sides temporary distinct labels and map
-        # back to row/col afterward. This is a workaround in this script,
-        # not a simulator change.
-        label_row, label_col = (f"{row}__A", f"{col}__B") if row == col else (row, col)
-        winner, _turn, log_row, log_col = run_simulation_multi(deck_by_name[row], deck_by_name[col], label_row, label_col)
-        row_won = winner == label_row
-
-        for attack_name in log_row:
-            r = rank_map.get(attack_name)
-            if r is not None:
-                rank_counts[row][r] = rank_counts[row].get(r, 0) + 1
-        for attack_name in log_col:
-            r = rank_map.get(attack_name)
-            if r is not None:
-                rank_counts[col][r] = rank_counts[col].get(r, 0) + 1
-
-        if row != col:
-            match_results.append((row, col) if row_won else (col, row))
-
-        return 1 if row_won else 0
+    # Mirror matches use temporary distinct labels (rules_spec.md 4.5); see
+    # src.simulator.theta_evaluator.make_play_match_fn.
+    play_match_fn = make_play_match_fn(deck_by_name, rank_map=rank_map,
+                                       rank_counts=rank_counts, match_results=match_results)
 
     print(f"Building 3x3 payoff matrix, N_MATCH={N_MATCH}/cell (9 cells, {9 * N_MATCH} games)...")
     original_stdout = sys.stdout
