@@ -349,6 +349,44 @@ damage) — confirms docs/FASE_E9_SPEC.md section 1's own claim byte-for-byte.
 | A latent engine bug was found and fixed during this phase's verification (not a Fase E9 result, a simulator correctness fix): `src.simulator.fitness.run_simulation`/`run_simulation_multi` unconditionally returned `name1` on the 100-turn cap, instead of the HP-based tie-break `engine.py`'s `run_logged_simulation` already implements (rules_spec.md 1.6) — a documentation-vs-code mismatch, not merely an undocumented gap. Audited directly: this branch was never exercised by SMART_START, `ga_balanced_params.json`, or any of the 13 Fase-7 front solutions (0 timeouts across thousands of games each) before the fix, and Arm A still reproduces `results/exp07_nsga2_power_balance.json` exactly after the fix — no previously-published claim changes | n/a | n/a (fix in `src/simulator/fitness.py`) | Verified via direct audit script (not a committed artifact — see session record) | n/a | verified (as a bug-fix safety claim, not a paper result) |
 | The constrained best-balance solution's SATWIKA-mirror matchup is a genuine, complete damage stalemate (200/200 sampled games reach the 100-turn cap at an EXACT HP tie, i.e. zero damage traded), because that solution has `stw_yudhistira_dmg`=20 < `stw_yudhistira_dr`=27 — Yudhistira's attack can never get through his own damage reduction in the mirror. The resulting ~99.6% "win rate" for one label is an artifact of `engine.py`'s documented "exact tie favors name1" convention applied to a true tie, not a meaningful balance number, and must not be quoted as a payoff-matrix balance result | n/a | `experiments/exp09_lore_constrained.py` | `results/exp09_lore_constrained.json` (`comparison.payoff_matrix_best_balance_constrained.SATWIKA_vs_SATWIKA`) — **flagged unreliable, do not cite as a balance finding, see note above** | 200-game direct audit sample + n=20000 in the main artifact | verified (as a stalemate finding, retracted as a balance claim) |
 
+## Paper IDEA HCI 2027 — Fase IDEAHCI-0 (engine revision and LLM selection)
+
+Claims for a **separate paper** (IDEA HCI 2027: an LLM as a lore-aware balance
+designer), produced on branch `ideahci-2027` under docs/FASE_IDEAHCI_0_SPEC.md.
+Every section above this one was produced on the engine up to tag
+`ijai-engine-v1` and remains valid **for that engine only**: no claim above
+may be cited in the IDEA HCI paper unless it is re-run on this branch, because
+the heal revision below changes every matchup that involves Satwika.
+
+**Human decisions recorded here (CLAUDE.md Aturan 5):**
+
+1. 2026-12-04 — Sabda Rahayu heals the attacker's **active** card
+   (`heal_active_card`), replacing the old bench heal, which was always 0.
+   See src/simulator/rules_spec.md 4.3 "Revisi 2026-12-04".
+2. 2026-12-04 — the LLM is a local open model served by Ollama on an Apple
+   Silicon Mac with 16 GB of memory.
+3. 2026-12-05 — **final model: `qwen3.5:9b`**, chosen over `llama3.1:8b` on
+   the smoke-test evidence in the rows below.
+
+**Model identity, as reported by the server at run time** (Ollama 0.40.21,
+`results/ideahci/llm_smoke_test.json` `models.*`): `qwen3.5:9b` digest
+`d63f830f28d5…`, 9.7B parameters, quantization **`nvfp4`**; `llama3.1:8b`
+digest `46e0c10c039e…`, 8.0B parameters, quantization `Q4_K_M`.
+docs/FASE_IDEAHCI_0_SPEC.md 4.1 assumed Q4_K_M for both; the qwen
+quantization actually served is nvfp4, and the paper must state the reported
+value, not the assumed one.
+
+Win rates follow the Fase 2/3 standards above (n=N_MATCH=20,000, Wilson 95% CI;
+marginal and pairwise parity reported separately).
+
+| Claim (paper text) | Config | Runner script | Artifact (results/) | Seeds | Status |
+|---|---|---|---|---|---|
+| The revised heal mechanic affects outcomes: banning Satwika's `heal_active_card` against Tamasika lowers Satwika's win rate by +35.42pp (95% CI [+34.76, +36.08]) at SMART_START and by +29.74pp ([+29.11, +30.37]) at `ga_balanced_params.json`; the same restricted-play depth on the IJ-AI engine is 0.00pp for both | `configs/ideahci/exp03_balance_matrix_v2.yaml` | `experiments/ideahci/exp03_balance_matrix_v2.py` | `results/ideahci/exp03_balance_matrix_v2.json` (`results.*.restricted_play_satwika_heal_vs_tamasika`, `comparison_vs_ijai_engine.by_parameter_set.*.restricted_play_heal_depth`) | paired CRN, n=20000, base_seed=20260801 (offsets 0 and 1e8) | verified |
+| After the revision Satwika dominates both parameter sets: the Nash mixture is 100% Satwika for both; SATWIKA vs TAMASIKA is 87.30% (n=20000, [86.84%, 87.76%]) at SMART_START and 77.66% ([77.08%, 78.23%]) at `ga_balanced_params.json`; marginal win rates at `ga_balanced_params.json` are SATWIKA 68.59%, RAJASIKA 45.47%, TAMASIKA 35.66%. `ga_balanced_params.json` is therefore not balanced on the revised engine, and no IJ-AI balance claim about it carries over | `configs/ideahci/exp03_balance_matrix_v2.yaml` | `experiments/ideahci/exp03_balance_matrix_v2.py` | `results/ideahci/exp03_balance_matrix_v2.json` (`results.*.payoff_matrix`, `results.*.marginal_win_rates`, `results.*.nash_averaging`) | n=20000/cell, base_seed=20260801 | verified |
+| The revision touched only Satwika's games: in all 4 cells without Satwika (both mirror and cross matchups of Rajasika and Tamasika), wins and n are identical to the IJ-AI artifact for the same seeds, for both parameter sets; mirror-match deviation from 50% is at most 0.07pp (SMART_START) and 0.48pp (`ga_balanced_params.json`) | `configs/ideahci/exp03_balance_matrix_v2.yaml` | `experiments/ideahci/exp03_balance_matrix_v2.py` | `results/ideahci/exp03_balance_matrix_v2.json` (`comparison_vs_ijai_engine.by_parameter_set.*.payoff_matrix.*.identical_to_ijai_engine`, `results.*.max_mirror_deviation_pp`) | n=20000/cell, base_seed=20260801 | verified (as a correctness check) |
+| With one fixed prompt and no feedback (temperature 0.7, seeds 20260801+i, i=0..19), both candidate models returned schema-valid, complete, in-bounds proposals in 20/20 calls (Wilson 95% CI [84%, 100%]); lore-feasible proposals: `qwen3.5:9b` 16/20 ([58.4%, 91.9%]), `llama3.1:8b` 6/20 ([14.5%, 51.9%]). Violations: qwen only L17 (4/20 calls); llama L17 (11/20) and L5 (8/20). Mean latency per call: qwen 49.2 s, llama 72.2 s. No simulation or win-rate evaluation is involved | `configs/ideahci/llm_smoke_test.yaml` | `experiments/ideahci/llm_smoke_test.py` | `results/ideahci/llm_smoke_test.json` (`models.*.summary`, `models.*.calls[*].lore.violated`; prompt sha256 `813804f86d50…`) | 20 calls/model, 1 warm-up excluded | verified |
+| `qwen3.5:9b` is not deterministic under Ollama at temperature 0 with a fixed seed: 5 identical calls gave 2 distinct outputs (`llama3.1:8b`: 1 distinct output). Reproducibility of every LLM arm must therefore rest on the stored raw responses and on multiple seeds, not on re-generating outputs; the paper must state this as a limitation | `configs/ideahci/llm_smoke_test.yaml` | `experiments/ideahci/llm_smoke_test.py` | `results/ideahci/llm_smoke_test.json` (`models.*.summary.determinism`, `models.*.determinism_calls`) | 5 identical calls/model, seed=20260801 | verified (as a limitation) |
+
 ## Status legend
 
 - `planned` — config exists, runner does not yet.
