@@ -44,8 +44,8 @@
 | 1. Fungsi statistik | selesai | `src/metrics/inference.py`; 35 test di `tests/test_inference.py`, dicocokkan dengan scipy 1.18.1, statsmodels 0.15.0, dan enumerasi langsung |
 | 2. Pembanding | selesai | `src/optim/ideahci_baselines.py`; 32 test di `tests/test_ideahci_baselines.py` |
 | 3. Runner pembanding | selesai | `experiments/ideahci/exp_phase2_baselines.py`, `configs/ideahci/exp_phase2_baselines.yaml`; protokol bersama di `src/infrastructure/ideahci_phase2.py` (4 test); artifact `results/ideahci/phase2_baselines.json` (commit `6805467`, kode `b61c5eb` untuk semua unit, tanpa perubahan yang belum di-commit, 3,3 jam) |
-| 4. Runner LLM | kode siap, run belum | `experiments/ideahci/exp_phase2_llm.py`, `configs/ideahci/exp_phase2_llm.yaml` |
-| 5. Analisis | belum | |
+| 4. Runner LLM | selesai | `experiments/ideahci/exp_phase2_llm.py`, `configs/ideahci/exp_phase2_llm.yaml`; artifact `results/ideahci/phase2_llm.json` (commit `1b637b9`, 31 sesi dengan kode `6bd9ae2` dan model digest `d63f830f28d5`, tanpa perubahan yang belum di-commit) |
+| 5. Analisis | kode siap, run di Mac belum | `experiments/ideahci/analyze_phase2.py`, `configs/ideahci/analyze_phase2.yaml`; aturan per run di `src/metrics/phase2_scoring.py` (8 test) |
 | 6. Dokumentasi | sebagian | baris `planned` di `CLAIMS_LEDGER.md` (bagian Fase IDEAHCI-2) |
 
 ---

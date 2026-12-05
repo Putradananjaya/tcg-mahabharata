@@ -1,0 +1,44 @@
+# IDEAHCI-2 Langkah 5 (docs/FASE_IDEAHCI_2_SPEC.md 4): pre-registered analysis.
+#
+# Like the other configs in this repo, this file documents the run; the
+# script, src/metrics/phase2_scoring.py, src/metrics/inference.py and
+# src/infrastructure/ideahci_phase2.py define the same rules.
+
+extends: ../base.yaml
+
+experiment:
+  id: ideahci_phase2_analysis
+  runner: experiments/ideahci/analyze_phase2.py
+  inputs:                       # read only; no simulation, no LLM, no typed-in number
+    - results/ideahci/phase2_baselines.json
+    - results/ideahci/phase2_llm.json
+
+input_checks:                   # the script stops if any fails
+  - both artifacts complete
+  - both use the spec's 10 run seeds
+  - start evaluation identical across all 6 arms for every seed (common random numbers)
+
+per_run:                        # spec decision 5 (human, 2026-12-05)
+  primary_metric: largest deviation from 50% over the 6 cross-faction cells, selected design, final validation n=20000/cell
+  no_improvement_rule: no usable proposal, or selected design lore-infeasible -> SMART_START at the same validation seed
+  evaluations_used: LLM = usable (simulated) proposals; baselines = min(evaluations run, budget)
+
+per_arm:                        # spec 4.2
+  arms: [none, sim, sim_lore, rs@10, rls@10, rs@100, rls@100, nsga2@100]
+  primary: mean +/- 95% t-interval (df = n - 1)
+  proportions: balanced, selected design lore-feasible; Wilson 95%
+
+comparisons:                    # spec 4.3, decision 6; d = arm_a - arm_b per seed (negative = arm_a closer to 50%)
+  test: exact two-sided Wilcoxon signed-rank, zero differences dropped; rank-biserial r; mean paired difference with 95% t-interval
+  primary_family_holm: [[H1, sim_lore, sim], [H2, sim_lore, rls@10]]
+  secondary_family_holm: [[C2, sim, none], [C4, sim_lore, rs@10], [C5, sim_lore, rls@100], [C6, sim_lore, rs@100], [C7, sim_lore, nsga2@100]]
+  alpha: 0.05
+
+figures:                        # spec 4.4; PNG (300 dpi) and PDF
+  primary_metric: figures/ideahci/phase2_primary_metric   # points per seed (hollow = scored as start) + mean and 95% t-interval
+  best_so_far: figures/ideahci/phase2_best_so_far         # in-loop (n=2000/cell) best-so-far vs evaluations, mean of 10 seeds;
+                                                          # a lore-infeasible pick counts as the start (same rule as the primary metric)
+  palette: reference categorical palette of the dataviz skill, validated (light); each series also has its own marker and line style
+
+output:
+  artifact: results/ideahci/phase2_analysis.json

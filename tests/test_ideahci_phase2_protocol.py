@@ -33,3 +33,10 @@ def test_arm_labels():
                                  "rls@10", "rls@100", "nsga2@100")
     assert phase2.BASELINES["nsga2"]["run_budget"] == 99
     assert phase2.LLM_NUM_PREDICT == 2048
+
+
+def test_pre_registered_comparison_families():
+    assert phase2.PRIMARY_COMPARISONS == [("H1", "sim_lore", "sim"), ("H2", "sim_lore", "rls@10")]
+    assert [c[0] for c in phase2.SECONDARY_COMPARISONS] == ["C2", "C4", "C5", "C6", "C7"]
+    used = {arm for _, a, b in phase2.PRIMARY_COMPARISONS + phase2.SECONDARY_COMPARISONS for arm in (a, b)}
+    assert used <= set(phase2.ARM_LABELS)

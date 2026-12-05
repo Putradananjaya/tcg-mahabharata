@@ -34,6 +34,20 @@ ARM_LABELS = LLM_MODES + tuple(label for arm in BASELINES.values() for label in 
 
 N_CELLS = 9                    # 3 x 3 payoff matrix, mirrors included
 
+# Pre-registered comparisons (spec 4.3, decision 6): (id, arm_a, arm_b), d = a - b per seed.
+# Holm is applied within each family separately.
+PRIMARY_COMPARISONS = [
+    ("H1", "sim_lore", "sim"),
+    ("H2", "sim_lore", "rls@10"),
+]
+SECONDARY_COMPARISONS = [
+    ("C2", "sim", "none"),
+    ("C4", "sim_lore", "rs@10"),
+    ("C5", "sim_lore", "rls@100"),
+    ("C6", "sim_lore", "rs@100"),
+    ("C7", "sim_lore", "nsga2@100"),
+]
+
 
 def run_seeds(n_seeds: int = N_SEEDS) -> list:
     """Run seed of seed index i, shared by every arm (paired comparisons)."""
