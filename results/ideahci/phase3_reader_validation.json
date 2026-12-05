@@ -3,7 +3,7 @@
   "spec": "docs/FASE_IDEAHCI_3_SPEC.md (Langkah 3)",
   "label": "consistency check, NOT an independent accuracy estimate: annotations pre-filled by the agent that wrote the reader and verified by the researcher (spec decision 8)",
   "provenance": {
-    "git_commit": "b0436fa8f73fd4627ac9a8ffc0c02a63ebc7b42b",
+    "git_commit": "4b15c3f0522e1d08aa030fddb64c2fa0fe919e30",
     "git_branch": "ideahci-2027",
     "git_dirty": false,
     "python_version": "3.9.6",
@@ -12,7 +12,7 @@
       "numpy": "2.0.2",
       "matplotlib": "3.9.4"
     },
-    "timestamp_utc": "2026-12-05T18:36:58+00:00"
+    "timestamp_utc": "2026-12-05T18:40:43+00:00"
   },
   "inputs": {
     "results/ideahci/llm_designer_pilot2.json": {
