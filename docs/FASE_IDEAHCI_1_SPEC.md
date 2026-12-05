@@ -17,11 +17,29 @@
 >    diagonal) berada dalam **50% ± 10 poin persen** (sama dengan `PARITY_BAND_PP` di exp09).
 > 4. Skor pemilihan usulan = **paritas saja**, setara `balance_objective` dengan bobot
 >    **(1, 1, 0)**: paritas marginal + paritas per-matchup, tanpa penalti identitas.
+>    *Sejak keputusan 7d, skor ini menjadi penentu kedua (tie-break).*
 > 5. Model: **`qwen3.5:9b`** via Ollama (keputusan Fase 0).
 > 6. (2026-12-05, saat Langkah 2) Jendela konteks designer dinaikkan ke **`num_ctx = 12288`**,
 >    ditambah penjaga yang menghentikan run dan mencatatnya bila prompt + output maksimum
 >    melebihi jendela. Alasan: riwayat 10 putaran diperkirakan sampai ~8.100 token prompt,
 >    ditambah sampai 1.024 token output, sehingga bisa melewati 8.192.
+> 7. (2026-12-05, setelah pilot pertama) **Desain v2** loop designer:
+>    a. Setiap usulan boleh mengubah **maksimal 5 parameter** dari titik tolaknya. Lebih dari
+>       itu ditolak (tidak disimulasikan), dihitung sebagai putaran, dan alasannya jadi umpan balik.
+>    b. Titik tolak (*anchor*) = yang terbaik di antara parameter awal dan semua usulan yang bisa
+>       dipakai sejauh ini, menurut aturan pemilihan (7d).
+>    c. Tugas memuat catatan bahwa hasil game berubah secara bertangga.
+>    d. Aturan pemilihan: Deb tetap (lolos lore didahulukan), lalu **deviasi terbesar dari 50%
+>       paling kecil**, lalu skor paritas, lalu putaran paling awal. Keluaran run dipilih di antara
+>       usulan saja (parameter awal bisa jadi anchor, tapi bukan keluaran).
+>    e. Fase 2 dijalankan **per sesi**: progres disimpan setiap putaran dan bisa dilanjutkan
+>       dengan perintah yang sama (keputusan atas waktu proses).
+>
+>    Alasan: pilot pertama (`results/ideahci/llm_designer_pilot.json`, diagnostik, 1 seed per
+>    mode): tidak ada run yang seimbang; usulan mengubah 13–20 dari 25 parameter sekaligus dan
+>    selalu bertolak dari SMART_START; 19 dari 21 usulan mempertahankan Satwika vs Rajasika
+>    ~100%; skor paritas memilih usulan dengan satu matchup 100%/0% di atas usulan yang
+>    matchup terburuknya 34 poin. Waktu: 62 menit untuk 3 mode, panggilan LLM 96–288 detik.
 
 ---
 
@@ -80,7 +98,9 @@ Buat `src/agents_llm/prompts.py`:
   `experiments/ideahci/llm_smoke_test.py`. Smoke test mengimpor dari sini.
   **Acceptance:** sha256 prompt smoke test tetap `813804f86d50…` (tidak berubah sedikit pun).
 - Prompt awal sama untuk semua mode: parameter awal, batas, 18 kendala lore, dan
-  balance terukur dari parameter awal.
+  balance terukur dari parameter awal. (Desain v2: satu-satunya perbedaan adalah baris
+  "This is proposal 1 of at most 10", yang tidak ditampilkan di mode `none` karena mode itu
+  tidak bisa merevisi.)
 - Penyusun umpan balik per putaran, menurut mode:
 
 | Mode | Isi umpan balik setelah setiap usulan |

@@ -419,3 +419,19 @@ finding.
   non-monotonic noise — not perfectly linear, no sharp step/threshold jumps
   either. See rules_spec.md section 5 for interpretation. If this needs to
   become a paper claim later, rerun across >=10 seeds first.
+- **IDEA HCI 2027, first designer pilot (design v1)**:
+  `experiments/ideahci/llm_designer_pilot.py` (at commit `6b564a1`) ->
+  `results/ideahci/llm_designer_pilot.json`. One run per mode (none, sim,
+  sim_lore), run seed 20261205, qwen3.5:9b, K_MAX=10. Diagnostic only (one seed
+  per mode): no comparison between modes may be cited. What it showed, read
+  from the artifact: no run reached the +-10pp band (best final validation at
+  n=20000/cell: largest deviation 33.6pp, mode sim, iteration 2); usable
+  proposals changed 13-20 of 25 parameters each and always restarted from
+  SMART_START; 19 of 21 proposals kept SATWIKA vs RAJASIKA at ~100% in the
+  in-loop evaluation; the parity score ranked a proposal with one 100%/0%
+  matchup above one whose worst matchup was 33.6pp off; LLM calls took
+  96-288 s (smoke test: ~49 s), 62 min for the three modes. These findings led
+  to design v2 (docs/FASE_IDEAHCI_1_SPEC.md, decision 7), decided before any
+  Fase 2 run. Design v2 is piloted by `experiments/ideahci/llm_designer_pilot2.py`
+  with the same seed so the two pilots can be read side by side, still as
+  diagnostics.
