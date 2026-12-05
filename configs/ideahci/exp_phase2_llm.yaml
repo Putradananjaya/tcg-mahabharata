@@ -1,0 +1,48 @@
+# IDEAHCI-2 Langkah 4 (docs/FASE_IDEAHCI_2_SPEC.md): LLM designer arms, 10 seeds.
+#
+# Like the other configs in this repo, this file documents the run; the
+# runner, src/infrastructure/ideahci_phase2.py and
+# src/agents_llm/balance_designer.py define the same constants.
+
+extends: ../base.yaml
+
+experiment:
+  id: ideahci_phase2_llm
+  runner: experiments/ideahci/exp_phase2_llm.py
+  designer: src/agents_llm/balance_designer.py::run_balance_designer (DESIGN_VERSION = 2, unchanged)
+  protocol: src/infrastructure/ideahci_phase2.py
+  baselines_artifact: results/ideahci/phase2_baselines.json   # same seeds, paired by seed
+
+model:
+  tag: "qwen3.5:9b"             # human decision 2026-12-05 (Fase 0); digest recorded and guarded
+  server: ollama (/api/generate)
+  think: false
+  temperature: 0.7
+  num_ctx: 12288
+  num_predict: 2048             # human decision 2026-12-05 (spec decision 3); Fase 1 used 1024
+
+seeds:                          # human decision 2026-12-05 (spec decision 4)
+  n_seeds: 10
+  run_seed: 21000000 + i * 1000000   # i = 0..9, shared with the baselines
+  order: seed-major (none, sim, sim_lore for seed i, then seed i+1)
+  llm_seed: run_seed + iteration
+  eval_seed: run_seed           # every iteration (common random numbers)
+  validation_seed: run_seed + 10000000
+
+designer:                       # design v2, unchanged from Fase 1
+  modes: [none, sim, sim_lore]
+  k_max: 10                     # mode "none": 1 proposal
+  max_changes: 5
+  n_feedback: 2000
+  stop_rule: usable AND lore-feasible AND balanced
+  selection: Deb (src.agents_llm.balance_designer.select_best), among proposals
+  n_validate: 20000
+
+sessions:
+  checkpoints: results/ideahci/checkpoints/phase2_llm/{mode}_seed{run_seed}.json   # every iteration, not committed
+  guard: results/ideahci/checkpoints/phase2_llm/{mode}_seed{run_seed}.meta.json    # model digest + code versions
+  resume: same command; only the LLM call in progress is lost; failed calls are logged as interruptions and retried
+  rule: stop for practical reasons only, never because of what a reply or result looks like (Aturan 1)
+
+output:
+  artifact: results/ideahci/phase2_llm.json   # every raw reply stored unchanged; raw per-seed values only
