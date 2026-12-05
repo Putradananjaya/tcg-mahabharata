@@ -387,6 +387,29 @@ marginal and pairwise parity reported separately).
 | With one fixed prompt and no feedback (temperature 0.7, seeds 20260801+i, i=0..19), both candidate models returned schema-valid, complete, in-bounds proposals in 20/20 calls (Wilson 95% CI [84%, 100%]); lore-feasible proposals: `qwen3.5:9b` 16/20 ([58.4%, 91.9%]), `llama3.1:8b` 6/20 ([14.5%, 51.9%]). Violations: qwen only L17 (4/20 calls); llama L17 (11/20) and L5 (8/20). Mean latency per call: qwen 49.2 s, llama 72.2 s. No simulation or win-rate evaluation is involved | `configs/ideahci/llm_smoke_test.yaml` | `experiments/ideahci/llm_smoke_test.py` | `results/ideahci/llm_smoke_test.json` (`models.*.summary`, `models.*.calls[*].lore.violated`; prompt sha256 `813804f86d50…`) | 20 calls/model, 1 warm-up excluded | verified |
 | `qwen3.5:9b` is not deterministic under Ollama at temperature 0 with a fixed seed: 5 identical calls gave 2 distinct outputs (`llama3.1:8b`: 1 distinct output). Reproducibility of every LLM arm must therefore rest on the stored raw responses and on multiple seeds, not on re-generating outputs; the paper must state this as a limitation | `configs/ideahci/llm_smoke_test.yaml` | `experiments/ideahci/llm_smoke_test.py` | `results/ideahci/llm_smoke_test.json` (`models.*.summary.determinism`, `models.*.determinism_calls`) | 5 identical calls/model, seed=20260801 | verified (as a limitation) |
 
+## Paper IDEA HCI 2027 — Fase IDEAHCI-2 (experiments, pre-registered)
+
+Planned rows for docs/FASE_IDEAHCI_2_SPEC.md, added before any Fase 2 run.
+Each row is phrased as the question, not the answer: when the analysis artifact
+exists, the row is rewritten with the exact numbers and set to `verified`, or
+set to `retracted`, whichever way the result goes (spec 5, step 6).
+
+Common to every row: 10 seeds, run seed 21,000,000 + i x 1,000,000 (i = 0..9),
+paired by seed across arms; primary metric = largest deviation from 50% over
+the 6 cross-faction cells of the selected design at final validation
+(n=20,000/cell), with the "no improvement" rule (spec decision 5); per-arm
+mean +/- 95% t-interval; paired comparisons by exact Wilcoxon signed-rank,
+rank-biserial r and the mean paired difference with a 95% t-interval
+(src/metrics/inference.py); Holm within the primary family (H1, H2) and
+separately within the secondary family.
+
+| Claim (paper text) | Config | Runner script | Artifact (results/) | Seeds | Status |
+|---|---|---|---|---|---|
+| Primary metric, balanced proportion and lore-feasible proportion (Wilson 95% CI) for each of the 8 arms: `none`, `sim`, `sim_lore`, `rs@10`, `rs@100`, `rls@10`, `rls@100`, `nsga2@100` | `configs/ideahci/analyze_phase2.yaml` | `experiments/ideahci/analyze_phase2.py` (from `exp_phase2_llm.py` and `exp_phase2_baselines.py`) | `results/ideahci/phase2_analysis.json` | 10 per arm | planned |
+| H1 (primary): does lore feedback change the primary metric? `sim_lore` vs `sim` | `configs/ideahci/analyze_phase2.yaml` | `experiments/ideahci/analyze_phase2.py` | `results/ideahci/phase2_analysis.json` | 10 pairs | planned |
+| H2 (primary): does the LLM designer differ from a knowledge-free designer with the same interface and budget? `sim_lore` vs `rls@10` | `configs/ideahci/analyze_phase2.yaml` | `experiments/ideahci/analyze_phase2.py` | `results/ideahci/phase2_analysis.json` | 10 pairs | planned |
+| Secondary: `sim` vs `none`; `sim_lore` vs `rs@10`, `rls@100`, `rs@100`, `nsga2@100` (lore-infeasible candidates are not simulated for the baselines, an advantage that must be stated next to any of these results) | `configs/ideahci/analyze_phase2.yaml` | `experiments/ideahci/analyze_phase2.py` | `results/ideahci/phase2_analysis.json` | 10 pairs each | planned |
+
 ## Status legend
 
 - `planned` — config exists, runner does not yet.

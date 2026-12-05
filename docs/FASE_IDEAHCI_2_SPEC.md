@@ -37,16 +37,16 @@
 >    **penyimpangan dari Aturan 7** (Python 3.11+) yang disengaja demi konsistensi antarfase,
 >    dan versinya tercatat di provenance setiap artifact.
 
-## Status: DISETUJUI (2026-12-05), belum ada run
+## Status: DISETUJUI (2026-12-05), sedang berjalan
 
 | Langkah | Status | Bukti |
 |---|---|---|
-| 1. Fungsi statistik | belum | |
+| 1. Fungsi statistik | selesai | `src/metrics/inference.py`; 35 test di `tests/test_inference.py`, dicocokkan dengan scipy 1.18.1, statsmodels 0.15.0, dan enumerasi langsung |
 | 2. Pembanding | belum | |
 | 3. Runner pembanding | belum | |
 | 4. Runner LLM | belum | |
 | 5. Analisis | belum | |
-| 6. Dokumentasi | belum | |
+| 6. Dokumentasi | sebagian | baris `planned` di `CLAIMS_LEDGER.md` (bagian Fase IDEAHCI-2) |
 
 ---
 
