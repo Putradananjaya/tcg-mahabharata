@@ -18,6 +18,10 @@
 > 4. Skor pemilihan usulan = **paritas saja**, setara `balance_objective` dengan bobot
 >    **(1, 1, 0)**: paritas marginal + paritas per-matchup, tanpa penalti identitas.
 > 5. Model: **`qwen3.5:9b`** via Ollama (keputusan Fase 0).
+> 6. (2026-12-05, saat Langkah 2) Jendela konteks designer dinaikkan ke **`num_ctx = 12288`**,
+>    ditambah penjaga yang menghentikan run dan mencatatnya bila prompt + output maksimum
+>    melebihi jendela. Alasan: riwayat 10 putaran diperkirakan sampai ~8.100 token prompt,
+>    ditambah sampai 1.024 token output, sehingga bisa melewati 8.192.
 
 ---
 
@@ -39,8 +43,8 @@
 | Seed evaluasi dalam satu run | sama untuk semua putaran (common random numbers) | Selisih antar-usulan dalam satu run tidak tertutup noise acak |
 | Aturan memilih usulan terbaik | aturan Deb (sama dengan NSGA-II lore-constrained di E9) | Konsisten dengan pembanding Fase 2 |
 | Validasi akhir usulan terpilih | `N_MATCH = 20000` per sel, Wilson CI | Aturan ledger Fase 6: klaim akhir selalu dari simulasi N_MATCH, bukan angka dalam loop |
-| Pengaturan LLM | sama dengan smoke test: temperature 0.7, `num_ctx` 8192, `num_predict` 1024, `think=false`, `/api/generate` | Sudah teruji di Fase 0 |
-| Riwayat di prompt | semua putaran sebelumnya, ringkas | Muat dalam 8192 token untuk 10 putaran |
+| Pengaturan LLM | sama dengan smoke test: temperature 0.7, `num_predict` 1024, `think=false`, `/api/generate`; **`num_ctx` 12288** (keputusan 6; smoke test memakai 8192) | Sudah teruji di Fase 0 |
+| Riwayat di prompt | semua putaran sebelumnya: nilai usulan dan hasil terukur; alasan (rationale) model sebelumnya tidak ditampilkan ulang | Menghemat token; rationale tetap tercatat di artifact |
 
 ---
 
