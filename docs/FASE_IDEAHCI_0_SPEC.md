@@ -10,6 +10,20 @@
 > **Keputusan manusia yang sudah diambil (2026-12-04):**
 > 1. Bug heal diperbaiki: efek Sabda Rahayu **memulihkan HP kartu aktif** milik penyerang.
 > 2. LLM yang dipakai: **model lokal terbuka via Ollama**, dijalankan di **Mac Apple Silicon 16 GB**.
+> 3. (2026-12-05) Model final: **`qwen3.5:9b`**, berdasarkan hasil smoke test Langkah 4.
+
+## Status: SELESAI (2026-12-05)
+
+| Langkah | Status | Bukti |
+|---|---|---|
+| 1. Amankan versi IJ-AI | selesai | tag `ijai-engine-v1`, branch `ideahci-2027` |
+| 2. Perbaikan heal | selesai | commit `bbbf2bb`; 6 test di `tests/test_heal_active.py` |
+| 3. Ukur dampak perbaikan | selesai | `results/ideahci/exp03_balance_matrix_v2.json` |
+| 4. Setup & smoke test LLM lokal | selesai | `results/ideahci/llm_smoke_test.json`; model final `qwen3.5:9b` |
+| 5. CLAIMS_LEDGER | selesai | bagian "Paper IDEA HCI 2027" di `CLAIMS_LEDGER.md` |
+
+Koreksi atas spec ini (2026-12-05, disetujui manusia) ditandai **"Koreksi 2026-12-05"**
+di bagian yang bersangkutan (2.3 dan 4.1).
 
 ---
 
@@ -70,8 +84,13 @@ Setelah selesai, `grep -rn "heal_bench_card" src/ data/ experiments/` harus koso
 
 ### 2.3 Konsekuensi yang sudah diterima
 
-- Menghapus `random.choice` mengubah urutan konsumsi RNG, sehingga **semua hasil simulasi
-  berubah walaupun seed sama**. Ini konsekuensi yang sudah diterima, bukan bug.
+- Menghapus `random.choice` mengubah urutan konsumsi RNG **pada pertandingan yang
+  melibatkan Satwika**, sehingga hasil pertandingan tersebut berubah walaupun seed sama.
+  Ini konsekuensi yang sudah diterima, bukan bug.
+  **Koreksi 2026-12-05:** versi awal spec ini menulis "semua hasil simulasi berubah".
+  Itu terlalu luas: pertandingan tanpa Satwika tidak memicu efek heal sehingga identik
+  dengan engine lama untuk seed yang sama (terverifikasi di Langkah 3, lihat
+  `CLAIMS_LEDGER.md` bagian "Paper IDEA HCI 2027").
 - Dashboard TypeScript **di luar cakupan**. Divergensinya sudah terdokumentasi di
   `rules_spec.md` 4.4. Tambahkan satu kalimat bahwa dashboard masih memakai aturan heal lama.
 
@@ -124,6 +143,10 @@ git commit hash, versi library, dan timestamp.
 - Kandidat utama: **Qwen 3.5 9B**. Cadangan: **Llama 3.1 8B**. Tag Ollama yang tepat dicek
   di ollama.com/library saat instalasi.
 - **Pilihan model final ditentukan manusia** setelah smoke test (Aturan 5).
+- **Koreksi 2026-12-05:** kuantisasi Q4_K_M di atas adalah asumsi. Kuantisasi yang
+  benar-benar disajikan Ollama 0.40.21 untuk `qwen3.5:9b` adalah **nvfp4** (9,7B parameter);
+  `llama3.1:8b` memang Q4_K_M (8,0B). Paper memakai nilai yang tercatat di
+  `results/ideahci/llm_smoke_test.json`, bukan asumsi ini.
 
 ### 4.2 Cara memanggil model
 
