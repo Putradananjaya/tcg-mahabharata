@@ -1,0 +1,41 @@
+# LLMTOOLS-0: cross-platform check of the simulator (diagnostic, not a paper claim).
+#
+# Like the other configs in this repo, this file documents the run; the
+# runner experiments/llmtools/check_cross_platform.py defines the same constants.
+
+extends: ../base.yaml
+
+experiment:
+  id: llmtools_check_cross_platform
+  runner: experiments/llmtools/check_cross_platform.py
+  reuses: experiments/ideahci/exp_phase2_baselines.py::run_reference, run_arm   # unchanged code paths
+  compare: src/infrastructure/artifact_compare.py::compare_values
+
+purpose: >
+  Human decision 2026-12-07: every LLM arm runs on one machine (Windows PC, x86-64);
+  simulator-only work (baselines, surrogate training data) may be split between
+  machines only if this check passes on each machine.
+
+stored_run:
+  artifact: results/ideahci/phase2_baselines.json   # made on the Apple Silicon Mac, Python 3.9.6, numpy 2.0.2
+  seed: 21000000              # seed index 0 of Fase IDEAHCI-2
+  validation_seed: 31000000   # seed + 10000000
+  units: [reference, rs, rls, nsga2]
+
+comparison:
+  compared_keys:
+    reference: [theta, lore, validation]
+    rs: [search, picks]
+    rls: [search, picks]
+    nsga2: [search, picks]
+  not_compared: [fingerprint, provenance, elapsed_s]   # commit hashes, machine, timing
+  exact: integers, booleans, strings, None, dict keys, list lengths
+  float_abs_tol: 1.0e-9       # floats may differ in the last bits between platforms (tests/test_winrate.py)
+  pass_rule: zero mismatches in every unit
+
+sessions:
+  checkpoints: results/llmtools/checkpoints/check_cross_platform/{unit}_seed21000000.json   # not committed
+  resume: same command; the unit in progress is redone (deterministic)
+
+output:
+  artifact: results/llmtools/check_cross_platform.json   # per unit: counts, max float difference, first 50 mismatches, timings

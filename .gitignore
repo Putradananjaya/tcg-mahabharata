@@ -10,3 +10,6 @@ dashboard/firebase-debug.log
 
 # Fase IDEAHCI session checkpoints (intermediate; the final artifacts hold everything)
 results/ideahci/checkpoints/
+
+# Fase LLMTOOLS session checkpoints (intermediate; the final artifacts hold everything)
+results/llmtools/checkpoints/
