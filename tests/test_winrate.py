@@ -32,8 +32,13 @@ class TestWilsonCI:
     def test_interval_is_narrower_than_naive_wald_near_extremes(self):
         # Wald (p_hat +/- z*SE) would give a lower bound *below* 0 for wins=0;
         # Wilson must stay within [0, 1] and not report a negative lower bound.
+        # For wins=0 the exact lower bound is 0; center - half_width can leave a
+        # floating-point residual of ~1e-17 that depends on the platform
+        # (2.8e-17 on x86-64 with Python 3.9, 3.12 and 3.13), so the value is
+        # compared with a tolerance instead of exact equality.
         result = wilson_ci(0, 10)
-        assert result.lower == 0.0
+        assert result.lower >= 0.0
+        assert result.lower == pytest.approx(0.0, abs=1e-12)
         assert 0.0 <= result.upper <= 1.0
 
     def test_symmetric_around_50pct_at_p_hat_half(self):
