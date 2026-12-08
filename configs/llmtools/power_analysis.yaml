@@ -1,0 +1,42 @@
+# LLMTOOLS-0 step 5 (docs/FASE_LLMTOOLS_0_SPEC.md 5): power of the confirmatory tests.
+#
+# Like the other configs in this repo, this file documents the run; the
+# runner experiments/llmtools/power_analysis.py defines the same constants.
+
+extends: ../base.yaml
+
+experiment:
+  id: llmtools_power_analysis
+  runner: experiments/llmtools/power_analysis.py
+  functions: src/metrics/power.py   # tested in tests/test_power.py against reference values
+  test: src/metrics/inference.py::wilcoxon_signed_rank_exact   # the test the study will use
+
+input:
+  artifact: results/ideahci/phase2_analysis.json
+  metric: per_run.<arm>.<seed>.max_cell_deviation_pp   # D, validation at 20000 games/cell
+  seeds: 21000000 + i * 1000000, i = 0..9             # the old paper's 10 seeds
+
+sources:                        # paired differences d = x - y per seed
+  H1-H3: {x: sim_lore, y: sim}        # two LLM arms
+  H4: {x: sim_lore, y: rs@10}         # LLM arm vs random search with the same budget
+  comparison: {x: sim, y: rs@10}
+
+simulation:
+  methods:
+    smoothed_bootstrap: centred d, Silverman bandwidth 0.9*min(sd, IQR/1.34)*n^(-1/5), variance kept at sd^2 (ddof 1)
+    normal: N(0, sd^2) with the same sd
+  shifts_pp: [-10, 10]          # SESOI (human decision 2026-12-07), both directions
+  reported: smaller power of the two directions (conservative)
+  n_seeds: [10, 20, 30, 40, 45, 50]
+  n_reps: 20000                 # per cell
+  master_seed: 20261208         # numpy SeedSequence([master_seed, source, method, shift, n_seeds])
+
+test:
+  family_alpha: 0.05
+  n_confirmatory: 4             # H1-H4
+  alpha_per_test: 0.0125        # first Holm step -> lower bound of Holm power
+  target_power: 0.80            # human decision 2026-12-07
+  planned_seeds: 45
+
+output:
+  artifact: results/llmtools/power_analysis.json   # every cell with Wilson 95% CI; conservative summary
