@@ -23,14 +23,14 @@
 >
 > Urutan fase di `docs/FASE_LLMTOOLS_0_SPEC.md` §6 disetujui manusia (2026-12-08).
 
-## Status
+## Status: SELESAI (2026-12-08)
 
 | Langkah | Status | Bukti |
 |---|---|---|
 | 1. Spec ini | selesai | commit spec |
 | 2. Modul kalkulator (§1–2) | selesai | `src/tools/mechanics_calculator.py` |
 | 3. Antarmuka alat bersama (§3) | selesai | `src/tools/interface.py` |
-| 4. Verifikasi (§4) | selesai, menunggu pemeriksaan manusia (§7) | 232 tes baru lulus, termasuk uji silang 201 θ × 24 pasangan; contoh output: `python -m src.tools.mechanics_calculator` |
+| 4. Verifikasi (§4) | selesai; contoh output diperiksa dan fase ditutup oleh manusia (2026-12-08), juga di PC (593 tes lulus) | 232 tes baru lulus, termasuk uji silang 201 θ × 24 pasangan; contoh output: `python -m src.tools.mechanics_calculator` |
 | 5. CLAIMS_LEDGER | tidak perlu | tidak ada klaim paper dan tidak ada artifact diagnostic baru |
 
 ---
