@@ -443,6 +443,17 @@ per-mode mean [95% t-interval] over the runs where a measure is defined.
 | Q2 (descriptive): share of lore claims the proposal actually satisfies, `none` 1.000 (6 runs, 4 without lore claims; 10/10 claims), `sim` 0.874 [0.764, 0.984] (86/99 claims), `sim_lore` 0.882 [0.816, 0.947] (112/130 claims) | `configs/ideahci/analyze_phase3.yaml` | `experiments/ideahci/analyze_phase3.py` | `results/ideahci/phase3_explanations.json` (`per_mode`) | 10 per mode | verified (descriptive) |
 | Q3: share of proposals whose in-loop largest deviation is below their anchor's, `none` 0.400 [0.031, 0.769], `sim` 0.368 [0.282, 0.453], `sim_lore` 0.360 [0.232, 0.488]. `sim_lore` - `sim`: mean difference -0.008 [-0.162, +0.147], W = 16, n = 8 pairs (2 zero differences dropped), exact p = 0.8438, family bound (3 tests) p = 1.0000, r = -0.11; not significant | `configs/ideahci/analyze_phase3.yaml` | `experiments/ideahci/analyze_phase3.py` | `results/ideahci/phase3_explanations.json` (`q3_test`) | 10 pairs | verified (negative result) |
 
+## Follow-up study (LLMTOOLS) — Fase LLMTOOLS-2 (surrogate gate, pre-registered)
+
+Claims of the follow-up study "LLM + prediction tools" (branch `llm-tools`,
+docs/FASE_LLMTOOLS_0_SPEC.md and docs/FASE_LLMTOOLS_2_SPEC.md). The row below
+was added before the surrogate data existed; its numbers are filled in from
+`results/llmtools/surrogate_gate.json` after the one-shot gate, whatever they are.
+
+| Claim (paper text) | Config | Runner script | Artifact (results/) | Seeds | Status |
+|---|---|---|---|---|---|
+| The new surrogate (CV winner among 6 locked candidates, trained on 10,000 designs x 2,000 games per cell) [passes / fails] the pre-registered gate on 193 held-out LLM designs (20,000 games per cell): MAE of D = [ ] pp (threshold 5), Spearman = [ ] (threshold 0.7), absolute error vs the median-D constant predictor: Wilcoxon exact two-sided p = [ ], median difference [ ] pp. If it fails, arms 5-6 are not run and H2 lapses | `configs/llmtools/surrogate_gate.yaml` | `experiments/llmtools/surrogate_gate.py` | `results/llmtools/surrogate_gate.json` (`gate`) | training 300000000 + k x 20000; test 600000000 + j x 200000; folds 90000001 | planned |
+
 ## Status legend
 
 - `planned` — config exists, runner does not yet.

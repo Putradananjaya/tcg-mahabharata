@@ -1,0 +1,17 @@
+# LLMTOOLS-2 step 7 (docs/FASE_LLMTOOLS_2_SPEC.md 5): final surrogate and its one-shot gate.
+#
+# Documents experiments/llmtools/surrogate_gate.py and src/surrogate/llmtools_models.py::gate.
+
+extends: ../base.yaml
+
+inputs: [results/llmtools/surrogate_train_data.json, results/llmtools/surrogate_test_data.json, results/llmtools/surrogate_cv.json]
+model: the CV winner, refitted on all 10000 training designs
+runs: once; the runner refuses if the gate artifact exists
+criteria:                       # Fase 0 (2026-12-07) + spec LLMTOOLS-2 (2026-12-08)
+  beats_constant: Wilcoxon signed-rank exact, two-sided, paired per design, |D-hat - D| vs |median D_train - D|; p < 0.05 and median difference < 0
+  mae_d_max_pp: 5
+  spearman_min: 0.7
+  pass_rule: all three
+if_failed: arms 5 and 6 are not run, H2 lapses, design 2 x 2, reported as a negative result; never repeated
+label: X = MAE of D at the gate, 1 decimal ("mean error +/- X pp")
+outputs: [results/llmtools/surrogate_gate.json, results/llmtools/surrogate_model.pkl]

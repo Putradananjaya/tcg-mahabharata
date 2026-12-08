@@ -1,0 +1,20 @@
+# LLMTOOLS-2 step 5 (docs/FASE_LLMTOOLS_2_SPEC.md 4): model choice by 5-fold CV on training data only.
+#
+# Documents experiments/llmtools/surrogate_cv.py and src/surrogate/llmtools_models.py.
+
+extends: ../base.yaml
+
+input: results/llmtools/surrogate_train_data.json   # the test data are never read here
+targets: 6 cross-faction win rates in percent; D-hat = max |w-hat - 50|
+inputs: 25 parameters, standardised with the mean and SD of the fitted data (fold-wise in CV)
+folds: 5, numpy default_rng(90000001) permutation dealt round-robin
+candidates:                     # locked, human decision 2026-12-08
+  gb_60_d3:  {model: GradientBoostingBaseline, n_estimators: 60,  learning_rate: 0.1, max_depth: 3}
+  gb_60_d5:  {model: GradientBoostingBaseline, n_estimators: 60,  learning_rate: 0.1, max_depth: 5}
+  gb_300_d3: {model: GradientBoostingBaseline, n_estimators: 300, learning_rate: 0.1, max_depth: 3}
+  gb_300_d5: {model: GradientBoostingBaseline, n_estimators: 300, learning_rate: 0.1, max_depth: 5}
+  mlp_h16:   {model: MLPEnsemble, members: 5, hidden: 16, epochs: 2500, learning_rate: 0.03, seed: 90000002}
+  mlp_h64:   {model: MLPEnsemble, members: 5, hidden: 64, epochs: 2500, learning_rate: 0.03, seed: 90000002}
+criterion: MAE of D over the out-of-fold predictions
+ties: gradient boosting before MLP, then fewer trees, then smaller depth
+output: results/llmtools/surrogate_cv.json

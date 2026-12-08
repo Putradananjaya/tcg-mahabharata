@@ -13,3 +13,5 @@ results/ideahci/checkpoints/
 
 # Fase LLMTOOLS session checkpoints (intermediate; the final artifacts hold everything)
 results/llmtools/checkpoints/
+# Fase LLMTOOLS-2 part artifacts of the training data (merged into surrogate_train_data.json)
+results/llmtools/surrogate_train_data.part*.json

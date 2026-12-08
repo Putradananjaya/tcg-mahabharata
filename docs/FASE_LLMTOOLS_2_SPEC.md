@@ -35,11 +35,11 @@
 | Langkah | Status | Bukti |
 |---|---|---|
 | 1. Spec ini | selesai | commit spec |
-| 2. Kode + unit test (§2–6), tanpa run panjang | belum | — |
+| 2. Kode + unit test (§2–6), tanpa run panjang | selesai, menunggu tinjauan manusia (§8) | `src/surrogate/llmtools_data.py`, `src/surrogate/llmtools_models.py`, `src/metrics/rank_correlation.py`, `src/tools/surrogate_tool.py`, `experiments/llmtools/surrogate_{data,cv,gate}.py` |
 | 3. Data latih: 10.000 desain × 2.000 game/sel (§2) | belum | — |
 | 4. Data uji: 193 desain × 20.000 game/sel (§3) | belum | — |
 | 5. Seleksi model: 5-fold CV, 6 kandidat (§4) | belum | — |
-| 6. CLAIMS_LEDGER: baris gerbang berstatus `planned` **sebelum** gerbang | belum | — |
+| 6. CLAIMS_LEDGER: baris gerbang berstatus `planned` **sebelum** gerbang | selesai | bagian LLMTOOLS-2 di `CLAIMS_LEDGER.md` |
 | 7. Model final + gerbang, sekali (§5) | belum | — |
 
 ---

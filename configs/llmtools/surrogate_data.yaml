@@ -1,0 +1,37 @@
+# LLMTOOLS-2 steps 3-4 (docs/FASE_LLMTOOLS_2_SPEC.md 2-3): data of the new surrogate.
+#
+# Like the other configs in this repo, this file documents the run; the
+# runner experiments/llmtools/surrogate_data.py and src/surrogate/llmtools_data.py
+# define the same constants.
+
+extends: ../base.yaml
+
+experiment:
+  id: llmtools_surrogate_train_data / llmtools_surrogate_test_data
+  runner: experiments/llmtools/surrogate_data.py   # commands: train, merge-train, test
+  designs: src/surrogate/llmtools_data.py
+
+training:                       # Fase 0 decisions (2026-12-07) + spec LLMTOOLS-2 (2026-12-08)
+  n_designs: 10000              # 8000 random walks, then 2000 uniform
+  random_walk: SMART_START, steps ~ U{1..10}, each step = rls local_move (1-5 parameters, max_changes 5)
+  uniform: rls random_theta
+  sampler: random.Random(90000000)
+  duplicates: a design equal to a test design or an earlier training design is drawn again
+  lore: infeasible designs are kept
+  n_games_per_cell: 2000
+  seed: 300000000 + k * 20000   # one seed per design; 18009 game seeds per evaluation
+  parallel: --workers N and --start/--stop ranges; results do not depend on N or on the machine
+
+test:
+  source: results/ideahci/phase2_llm.json, usable proposals (198) -> 193 distinct designs (human decision 2026-12-08)
+  order: first appearance (mode, run seed, iteration as stored)
+  n_games_per_cell: 20000
+  seed: 600000000 + j * 200000  # 180009 game seeds per evaluation
+
+sessions:
+  checkpoints: results/llmtools/checkpoints/surrogate_data/{train,test}/   # not committed
+  parts: results/llmtools/surrogate_train_data.part{K0}-{K1}.json           # not committed; merged by merge-train
+
+output:
+  train: results/llmtools/surrogate_train_data.json   # theta, wins per cell, D, seed, source, lore, time
+  test: results/llmtools/surrogate_test_data.json     # same, plus the proposals each design came from
