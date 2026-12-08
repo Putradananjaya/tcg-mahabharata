@@ -23,11 +23,11 @@
 | Langkah | Status | Bukti |
 |---|---|---|
 | 1. Kunci desain studi (§1) | selesai | keputusan manusia 2026-12-07 |
-| 2. Daftar seed (§2) | selesai | keputusan manusia 2026-12-07 |
+| 2. Daftar seed (§2) | selesai | keputusan manusia 2026-12-07; 50 seed sejak 2026-12-08 (§5) |
 | 3. Mesin dan lingkungan (§3) | selesai | keputusan manusia 2026-12-07; pengukuran §3.3 |
 | 4. Cek lintas platform simulator (§4) | selesai, PASS | `results/llmtools/check_cross_platform.json` (commit `e3f9dbf`) |
-| 5. Analisis daya uji sebagai script (§5) | belum | — |
-| 6. CLAIMS_LEDGER | sebagian | entri Diagnostics untuk Langkah 4 |
+| 5. Analisis daya uji sebagai script (§5) | selesai | `results/llmtools/power_analysis.json` (commit `42701b0`) |
+| 6. CLAIMS_LEDGER | selesai | entri Diagnostics untuk Langkah 4 dan 5 |
 
 ---
 
@@ -83,7 +83,7 @@
   Deb; 18 kendala lore; θ0 = `SMART_START`; aturan run gagal/melanggar lore sama.
   **Kecuali** build model (§3.2), serta `num_ctx`, `num_predict`, dan format tool calling yang
   ditetapkan dari pilot (§1.6).
-- **Baseline** dijalankan ulang untuk 45 seed: rs@10/100, rls@10/100, nsga2@100.
+- **Baseline** dijalankan ulang untuk 50 seed (§2): rs@10/100, rls@10/100, nsga2@100.
 
 ### 1.4 Surrogate baru
 
@@ -99,16 +99,17 @@
   20.000 game/sel; tidak boleh dipakai melatih.
 - **Jika gagal:** lengan 5 dan 6 tidak dijalankan, H2 gugur dan dilaporkan sebagai hasil
   negatif, desain turun ke 2 × 2.
-- **Biaya latih** dilaporkan terpisah dan diamortisasi: 10.000 / (45 seed × 2 lengan) ≈ 111
-  evaluasi per run (≈ 121 dengan 10 evaluasi run itu sendiri), sehingga lengan surrogate
-  dibandingkan secara eksploratori dengan baseline @100. Keterbatasan: angka amortisasi
-  bergantung pada jumlah run.
+- **Biaya latih** dilaporkan terpisah dan diamortisasi: 10.000 / (50 seed × 2 lengan) = 100
+  evaluasi per run (110 dengan 10 evaluasi run itu sendiri; dengan 45 seed semula ≈ 111 dan
+  ≈ 121), sehingga lengan surrogate dibandingkan secara eksploratori dengan baseline @100.
+  Keterbatasan: angka amortisasi bergantung pada jumlah run.
 
 ### 1.5 Hipotesis konfirmatori dan analisis
 
 Metrik: **D** = deviasi terbesar dari 50% (pp) di 6 sel antar-faksi pada validasi
 20.000 game/sel. Uji: **Wilcoxon signed-rank eksak dua arah**, berpasangan per seed;
 **Holm α = 0,05** atas 4 uji (3 uji jika H2 gugur). Efek minimum yang berarti (SESOI): **10 pp**.
+**50 seed** per lengan dan per baseline (keputusan manusia 2026-12-08, semula 45; alasan di §5).
 
 | | Perbandingan | Pertanyaan |
 |---|---|---|
@@ -122,7 +123,7 @@ perbandingan dengan rls, nsga2, rs@100.
 
 ### 1.6 Pilot (sebelum eksperimen utama)
 
-- Lengan 2, 3, 4; **2 seed pilot** (§2) di luar 45 seed utama; K = 10.
+- Lengan 2, 3, 4; **2 seed pilot** (§2) di luar 50 seed utama; K = 10.
 - Ukur: panjang output thinking, prompt terpanjang, waktu per panggilan, tingkat gagal format
   tool calling (bawaan Ollama vs JSON).
 - **Aturan penetapan (dikunci):** `num_predict` = output terpanjang × 1,5 dibulatkan ke atas;
@@ -137,18 +138,21 @@ perbandingan dengan rls, nsga2, rs@100.
 
 Ditetapkan sebelum run apa pun dan **tidak ditambah setelah hasil terlihat**.
 
-- **45 seed utama:** `run_seed = 50.000.000 + i × 200.000`, i = 0, …, 44
-  (50.000.000 … 58.800.000). Sama untuk keenam lengan LLM dan semua baseline.
+- **50 seed utama:** `run_seed = 50.000.000 + i × 200.000`, i = 0, …, 49
+  (50.000.000 … 59.800.000). Sama untuk keenam lengan LLM dan semua baseline.
+  **Keputusan manusia 2026-12-08:** semula 45 seed (i = 0, …, 44); dinaikkan ke 50 sebelum run
+  studi ini mana pun, karena analisis daya uji §5 memberi daya < 0,80 untuk H1–H3 pada 45 seed.
 - **2 seed pilot:** 70.000.000 dan 70.200.000.
 - Turunan mengikuti kode paper lama tanpa perubahan: evaluasi di loop = `run_seed`;
   validasi = `run_seed + 10.000.000` (`VALIDATION_SEED_OFFSET`); seed LLM = `run_seed + iterasi`;
   baseline `run_seed + rng_offset` (1/2/3).
 - **Alasan jarak 200.000 (bukan 1.000.000 seperti paper lama):** dengan offset validasi
   10.000.000 dan jarak 1.000.000, seed run ke-(i+10) sama dengan seed validasi run ke-i
-  (35 pasangan untuk 45 seed), sehingga game validasi satu run mengulang game di loop run lain.
+  (40 pasangan untuk 50 seed), sehingga game validasi satu run mengulang game di loop run lain.
   Satu evaluasi memakai 9 × (n + 1) seed game: 18.009 di loop, 180.009 di validasi. Dengan
   jarak 200.000 tidak ada rentang yang tumpang tindih, juga tidak dengan paper lama
-  (21–40,2 juta) dan pilot desain (20.261.205). Kode tidak perlu diubah.
+  (21–40,2 juta), pilot desain (20.261.205), dan seed pilot studi ini; rentang validasi seed
+  terakhir berakhir di 69.980.009, sebelum 70.000.000. Kode tidak perlu diubah.
 - **Seed data latih dan data uji surrogate** ditetapkan di spec fase surrogate, dari blok di
   luar semua rentang di atas.
 
@@ -225,28 +229,41 @@ Hasil di PC (`results/llmtools/check_cross_platform.json`, commit `e3f9dbf`, Pyt
 
 ---
 
-## 5. Langkah 5 — Analisis daya uji sebagai script (belum)
+## 5. Langkah 5 — Analisis daya uji (selesai)
 
-Analisis daya uji untuk 45 seed dijalankan di notebook sesi 2026-12-07, belum di repo.
-Wajib dijadikan **script + config + artifact** (Aturan 2):
-`experiments/llmtools/power_analysis.py`, `configs/llmtools/power_analysis.yaml`,
-`results/llmtools/power_analysis.json`.
+`experiments/llmtools/power_analysis.py` (config `configs/llmtools/power_analysis.yaml`,
+fungsi `src/metrics/power.py`, 15 unit test di `tests/test_power.py`) →
+`results/llmtools/power_analysis.json`, dibuat di PC (commit `42701b0`).
 
-- Sumber: `results/ideahci/phase2_analysis.json` (`per_run`, `max_cell_deviation_pp`).
-- Metode: selisih berpasangan per seed paper lama, dipusatkan, di-resample dengan smoothed
-  bootstrap (bandwidth Silverman, variansi dipertahankan), digeser 10 pp (SESOI);
-  Wilcoxon eksak dua arah; 20.000 ulangan per sel; ambang α/4 = 0,0125 (batas bawah daya Holm).
-  Model normal sebagai pembanding.
-- Sebaran: `sim_lore − sim` untuk H1–H3; `sim_lore − rs@10` untuk H4; `sim − rs@10` sebagai
-  pembanding. Seed: 10, 20, 30, 40, 45, 50.
-- Fungsi Wilcoxon eksak (jika ditulis sendiri) wajib diuji terhadap nilai referensi
-  (Aturan 7). Angka notebook (daya ±0,80 untuk H1–H3 dan ±0,90 untuk H4 pada 45 seed) **tidak
-  dipakai** sebelum ada artifact.
+- Sumber: `results/ideahci/phase2_analysis.json` (`per_run`, `max_cell_deviation_pp`, 10 seed).
+  Sebaran: `sim_lore − sim` untuk H1–H3; `sim_lore − rs@10` untuk H4; `sim − rs@10` sebagai
+  pembanding.
+- Metode: selisih berpasangan per seed dipusatkan, lalu di-resample dengan smoothed bootstrap
+  (bandwidth Silverman, variansi = variansi sampel) atau ditarik dari model normal dengan SD
+  yang sama; digeser SESOI ke **dua arah** (−10 dan +10 pp) dan yang dilaporkan daya yang lebih
+  kecil; uji Wilcoxon eksak repo (`src/metrics/inference.py`) pada α/4 = 0,0125 (batas bawah
+  daya Holm); 20.000 ulangan per sel; Wilson 95%.
+
+Daya uji (arah yang lebih lemah), dari artifact:
+
+| Sumber | Metode | SD | 45 seed | 50 seed |
+|---|---|---|---|---|
+| H1–H3 | smoothed bootstrap | 17,80 | 0,756 | 0,810 |
+| H1–H3 | normal | 17,80 | 0,855 | 0,895 |
+| H4 | smoothed bootstrap | 17,35 | 0,858 | 0,894 |
+| H4 | normal | 17,35 | 0,874 | 0,911 |
+| pembanding | smoothed bootstrap | 15,15 | 0,938 | 0,959 |
+| pembanding | normal | 15,15 | 0,952 | 0,971 |
+
+- Selisih `sim_lore − sim` tidak simetris, sehingga daya H1–H3 bergantung pada arah efek
+  (bootstrap, 45 seed: 0,756 pada −10 pp, 0,848 pada +10 pp). Angka notebook sesi 2026-12-07
+  (±0,80 untuk H1–H3 pada 45 seed) tidak tercapai pada arah yang lebih lemah.
+- **Keputusan manusia 2026-12-08: 50 seed** (§2), karena hanya dengan 50 seed semua baris di
+  atas ≥ 0,80.
 - Keterbatasan yang harus ditulis: SD diperkirakan dari 10 seed saja; lengan alat mungkin
-  punya sebaran berbeda.
-
-**Acceptance:** artifact ada dan mencatat seed, commit, versi library, timestamp; tabel daya
-per jumlah seed dicetak.
+  punya sebaran berbeda; α/4 memberi batas bawah daya Holm. Kolom `power_at_planned_seeds`
+  di artifact mengacu ke 45 seed (rencana saat script dijalankan); tabel per jumlah seed
+  lengkap untuk 10–50.
 
 ---
 
@@ -258,11 +275,11 @@ per jumlah seed dicetak.
 | LLMTOOLS-1 | kalkulator mekanik + antarmuka alat bersama; unit test terhadap nilai yang dihitung tangan | — |
 | LLMTOOLS-2 | data latih surrogate (±8–10 jam), simulasi ulang 198 data uji (±1,8 jam), seleksi model 5-fold CV, gerbang (sekali) | PC/Mac |
 | LLMTOOLS-3 | runner 6 lengan (alat interaktif, thinking) + pilot; penetapan `num_ctx`, `num_predict`, format tool calling | PC |
-| LLMTOOLS-4 | eksperimen utama (45 seed × 6 atau 4 lengan) + baseline 45 seed (±14 jam) | PC (LLM), PC/Mac (baseline) |
+| LLMTOOLS-4 | eksperimen utama (50 seed × 6 atau 4 lengan) + baseline 50 seed (±15,6 jam) | PC (LLM), PC/Mac (baseline) |
 | LLMTOOLS-5 | analisis pra-registrasi (H1–H4, Holm), figure dari script | — |
 | LLMTOOLS-6 | penulisan; venue dan tenggat ditentukan manusia | — |
 
-Perkiraan waktu bagian LLM lengan 1, 3, 5 di PC: ±49 jam (proyeksi §3.3), **belum termasuk**
+Perkiraan waktu bagian LLM lengan 1, 3, 5 di PC untuk 50 seed: ±54 jam (proyeksi §3.3), **belum termasuk**
 panggilan alat di lengan 3 dan 5 (hingga 6 panggilan LLM per iterasi), simulasi, dan lengan
 thinking (2, 4, 6), yang baru diketahui dari pilot.
 

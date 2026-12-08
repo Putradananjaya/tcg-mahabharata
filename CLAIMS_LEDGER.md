@@ -530,3 +530,17 @@ finding.
   showed, read from the artifact: 0 mismatches in all four units (reference
   86 values, rs 9201, rls 6766, nsga2 9123); largest float difference
   4.4e-16; 9,800 of 10,450 floats bit-identical.
+- **LLMTOOLS (follow-up study), power analysis of the confirmatory tests**:
+  `experiments/llmtools/power_analysis.py` (config
+  `configs/llmtools/power_analysis.yaml`, functions `src/metrics/power.py`, at
+  commit `42701b0`) -> `results/llmtools/power_analysis.json`. Planning
+  diagnostic, not a paper finding: paired per-seed differences of the old
+  paper (10 seeds; sim_lore - sim for H1-H3, sim_lore - rs@10 for H4),
+  centred, resampled (variance-preserving smoothed bootstrap) or drawn from a
+  normal model, shifted by the SESOI of 10 pp in both directions, tested with
+  the exact Wilcoxon test at alpha/4 = 0.0125, 20,000 replicates per cell.
+  What it showed, read from the artifact (smaller power of the two
+  directions): H1-H3 bootstrap 0.756 at 45 seeds and 0.810 at 50; normal 0.855
+  and 0.895; H4 bootstrap 0.858 and 0.894. On this basis the human decision of
+  2026-12-08 raised the seeds from 45 to 50 before any run of the study
+  (docs/FASE_LLMTOOLS_0_SPEC.md 2 and 5).
