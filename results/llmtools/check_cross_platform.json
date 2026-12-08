@@ -1,0 +1,105 @@
+{
+ "experiment": "llmtools_check_cross_platform",
+ "config": "configs/llmtools/check_cross_platform.yaml",
+ "provenance": {
+  "git_commit": "e3f9dbf52b7a1032414602f94bedfca1239bc055",
+  "git_branch": "llm-tools",
+  "git_dirty": false,
+  "python_version": "3.12.10",
+  "platform": "Windows-11-10.0.22000-SP0",
+  "library_versions": {
+   "numpy": "2.0.2",
+   "matplotlib": "3.9.4"
+  },
+  "timestamp_utc": "2026-12-08T00:17:05+00:00"
+ },
+ "code_versions": {
+  "src": "e3f9dbf52b7a1032414602f94bedfca1239bc055",
+  "data": "bbbf2bb2142a57852e0e30a935330bd93d732d59",
+  "experiments/ideahci/exp_phase2_baselines.py": "b61c5eb780d8d2ab3ff673d5b71e7b7eb1979d10"
+ },
+ "stored_artifact": "results\\ideahci\\phase2_baselines.json",
+ "stored_code_versions": {
+  "src": "b61c5eb780d8d2ab3ff673d5b71e7b7eb1979d10",
+  "data": "bbbf2bb2142a57852e0e30a935330bd93d732d59",
+  "experiments/ideahci/exp_phase2_baselines.py": "b61c5eb780d8d2ab3ff673d5b71e7b7eb1979d10"
+ },
+ "seed": 21000000,
+ "validation_seed": 31000000,
+ "float_abs_tol": 1e-09,
+ "compared_keys": {
+  "reference": [
+   "theta",
+   "lore",
+   "validation"
+  ],
+  "rs": [
+   "search",
+   "picks"
+  ],
+  "rls": [
+   "search",
+   "picks"
+  ],
+  "nsga2": [
+   "search",
+   "picks"
+  ]
+ },
+ "not_compared": [
+  "fingerprint (holds commit hashes)",
+  "provenance",
+  "elapsed_s"
+ ],
+ "units": {
+  "reference": {
+   "n_values": 86,
+   "n_floats": 38,
+   "n_floats_exact": 38,
+   "max_float_abs_diff": 0.0,
+   "n_mismatches": 0,
+   "mismatches_first": [],
+   "elapsed_s_stored": 48.416866416000005,
+   "elapsed_s_rerun": 49.865188800002215,
+   "stored_platform": "macOS-26.6.2-arm64-arm-64bit",
+   "stored_python": "3.9.6"
+  },
+  "rs": {
+   "n_values": 9201,
+   "n_floats": 3914,
+   "n_floats_exact": 3575,
+   "max_float_abs_diff": 4.440892098500626e-16,
+   "n_mismatches": 0,
+   "mismatches_first": [],
+   "elapsed_s_stored": 570.376416375,
+   "elapsed_s_rerun": 523.5992872999923,
+   "stored_platform": "macOS-26.6.2-arm64-arm-64bit",
+   "stored_python": "3.9.6"
+  },
+  "rls": {
+   "n_values": 6766,
+   "n_floats": 2660,
+   "n_floats_exact": 2510,
+   "max_float_abs_diff": 4.440892098500626e-16,
+   "n_mismatches": 0,
+   "mismatches_first": [],
+   "elapsed_s_stored": 304.949501458,
+   "elapsed_s_rerun": 434.1878895000118,
+   "stored_platform": "macOS-26.6.2-arm64-arm-64bit",
+   "stored_python": "3.9.6"
+  },
+  "nsga2": {
+   "n_values": 9123,
+   "n_floats": 3838,
+   "n_floats_exact": 3677,
+   "max_float_abs_diff": 2.220446049250313e-16,
+   "n_mismatches": 0,
+   "mismatches_first": [],
+   "elapsed_s_stored": 343.223662375,
+   "elapsed_s_rerun": 473.23959260000265,
+   "stored_platform": "macOS-26.6.2-arm64-arm-64bit",
+   "stored_python": "3.9.6"
+  }
+ },
+ "passed": true
+}
