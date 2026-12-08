@@ -1,0 +1,26 @@
+# LLMTOOLS-1 (docs/FASE_LLMTOOLS_1_SPEC.md): mechanics calculator and the shared tool interface.
+#
+# Like the other configs in this repo, this file documents the code; the
+# modules below define the same constants.
+
+modules:
+  calculator: src/tools/mechanics_calculator.py   # MechanicsCalculator, calculate, render
+  interface: src/tools/interface.py               # ToolSession, parse_changes
+
+interface:                      # human decisions 2026-12-07 / 2026-12-08
+  input: JSON object {parameter: integer value}; candidate = anchor + changes
+  max_changes: 5                # src.agents_llm.balance_designer.MAX_CHANGES, same as a proposal
+  max_tool_calls_per_iteration: 5
+  invalid_call: short English error, no prediction, counts toward the 5 calls
+  sixth_call: refused (ToolBudgetExhausted); the runner must not offer the tool any more
+  lore_check: none              # decision 6: the output is the tool's prediction only
+
+calculator:                     # decisions 1-4 of the spec
+  rows: 24 character pairs (attacker -> defender), cross-faction, both directions; no mirror
+  attack: main attack only (highest base_damage)
+  damage_per_hit: max(0, base_damage + bonus - defender damage_reduction)
+  pasupati_bonus: 15            # min(5 * bench, 15), bench >= 3 during a match
+  angkara_discard_cards: 0      # static: empty opponent discard
+  hits_to_ko: ceil(HP / damage), "cannot KO" at damage 0
+  affordable_on_turn: max(1, total prana cost of the main attack)
+  output_language: English      # like src/agents_llm/prompts.py

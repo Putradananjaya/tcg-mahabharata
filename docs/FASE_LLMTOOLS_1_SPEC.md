@@ -28,10 +28,10 @@
 | Langkah | Status | Bukti |
 |---|---|---|
 | 1. Spec ini | selesai | commit spec |
-| 2. Modul kalkulator (§1–2) | belum | — |
-| 3. Antarmuka alat bersama (§3) | belum | — |
-| 4. Verifikasi (§4) | belum | — |
-| 5. CLAIMS_LEDGER | belum | tidak ada klaim paper baru; cukup dicatat jika ada diagnostic |
+| 2. Modul kalkulator (§1–2) | selesai | `src/tools/mechanics_calculator.py` |
+| 3. Antarmuka alat bersama (§3) | selesai | `src/tools/interface.py` |
+| 4. Verifikasi (§4) | selesai, menunggu pemeriksaan manusia (§7) | 232 tes baru lulus, termasuk uji silang 201 θ × 24 pasangan; contoh output: `python -m src.tools.mechanics_calculator` |
+| 5. CLAIMS_LEDGER | tidak perlu | tidak ada klaim paper dan tidak ada artifact diagnostic baru |
 
 ---
 
