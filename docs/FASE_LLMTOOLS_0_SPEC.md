@@ -284,6 +284,12 @@ Daya uji (arah yang lebih lemah), dari artifact:
 | LLMTOOLS-5 | analisis pra-registrasi (H1–H4, Holm), figure dari script | — |
 | LLMTOOLS-6 | penulisan; venue dan tenggat ditentukan manusia | — |
 
+**Keputusan manusia 2026-12-08:** bagian baseline dari LLMTOOLS-4 (referensi `SMART_START`, rs, rls,
+nsga2 untuk 50 seed) **dimajukan** dan dijalankan di PC setelah CV LLMTOOLS-2, dengan fungsi unit
+runner paper lama tanpa perubahan (`experiments/llmtools/baselines.py`, config
+`configs/llmtools/baselines.yaml`) → `results/llmtools/baselines.json`. Pengaturannya sama dengan §1.3;
+statistik antar-seed dihitung di LLMTOOLS-5 bersama lengan LLM.
+
 Perkiraan waktu bagian LLM lengan 1, 3, 5 di PC untuk 50 seed: ±54 jam (proyeksi §3.3), **belum termasuk**
 panggilan alat di lengan 3 dan 5 (hingga 6 panggilan LLM per iterasi), simulasi, dan lengan
 thinking (2, 4, 6), yang baru diketahui dari pilot.

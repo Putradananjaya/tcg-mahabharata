@@ -1,0 +1,23 @@
+# Baselines of the follow-up study for its 50 seeds (part of LLMTOOLS-4, moved earlier;
+# human decision 2026-12-08). Documents experiments/llmtools/baselines.py.
+
+extends: ../base.yaml
+
+experiment:
+  id: llmtools_baselines
+  runner: experiments/llmtools/baselines.py
+  unit_functions: experiments/ideahci/exp_phase2_baselines.py::run_reference, run_arm   # unchanged
+seeds: src/infrastructure/llmtools_seeds.py::main_seeds   # 50000000 + i * 200000, i = 0..49
+validation_seed: run_seed + 10000000
+baselines:                      # settings of the old paper (Fase 0 spec 1.3), unchanged
+  rs: {reported: [rs@10, rs@100]}
+  rls: {reported: [rls@10, rls@100]}
+  nsga2: {reported: [nsga2@100]}
+  n_games_per_cell_loop: 2000
+  n_games_per_cell_validation: 20000
+reference: SMART_START validated at 20000 games per cell per seed
+parallel: --workers N over (unit, seed); every unit deterministic, so results do not depend on N or the machine
+sessions:
+  checkpoints: results/llmtools/checkpoints/baselines/{unit}_seed{seed}.json   # not committed
+output:
+  artifact: results/llmtools/baselines.json   # raw per-seed values; statistics in LLMTOOLS-5

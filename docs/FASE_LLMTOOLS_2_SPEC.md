@@ -29,6 +29,11 @@
 >    `600.000.000 + j × 200.000`. **Seed berbeda per desain** (bukan common random numbers).
 > 5. **Grid hyperparameter kecil**, dikunci di sini, dipilih hanya lewat 5-fold CV pada data
 >    latih (§4).
+>
+> **Keputusan manusia (2026-12-08), setelah langkah 2:** 6. grid **tetap** seperti §4. Pada data uji
+> sintetis, MLP repo dengan setelan `exp06` (learning rate 0,03, 2.500 epoch) hampir tidak bergerak
+> dari 50%, sehingga kedua kandidat MLP kemungkinan kalah dari GB; hal ini dilaporkan di paper,
+> tanpa menambah pilihan tuning baru.
 
 ## Status
 
@@ -36,8 +41,8 @@
 |---|---|---|
 | 1. Spec ini | selesai | commit spec |
 | 2. Kode + unit test (§2–6), tanpa run panjang | selesai, menunggu tinjauan manusia (§8) | `src/surrogate/llmtools_data.py`, `src/surrogate/llmtools_models.py`, `src/metrics/rank_correlation.py`, `src/tools/surrogate_tool.py`, `experiments/llmtools/surrogate_{data,cv,gate}.py` |
-| 3. Data latih: 10.000 desain × 2.000 game/sel (§2) | belum | — |
-| 4. Data uji: 193 desain × 20.000 game/sel (§3) | belum | — |
+| 3. Data latih: 10.000 desain × 2.000 game/sel (§2) | selesai | `results/llmtools/surrogate_train_data.json` (PC, 4 proses; 16,67 jam CPU simulasi) |
+| 4. Data uji: 193 desain × 20.000 game/sel (§3) | selesai | `results/llmtools/surrogate_test_data.json` (193 desain, 198 usulan) |
 | 5. Seleksi model: 5-fold CV, 6 kandidat (§4) | belum | — |
 | 6. CLAIMS_LEDGER: baris gerbang berstatus `planned` **sebelum** gerbang | selesai | bagian LLMTOOLS-2 di `CLAIMS_LEDGER.md` |
 | 7. Model final + gerbang, sekali (§5) | belum | — |
