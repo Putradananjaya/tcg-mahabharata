@@ -516,3 +516,17 @@ finding.
   interruption, 35.6 min in total; mean LLM latency 87-113 s per call;
   largest prompt 4760 tokens (num_ctx 12288). How to handle the output cap is
   an open decision for the Fase 2 spec.
+- **LLMTOOLS (follow-up study), cross-platform check of the simulator**:
+  `experiments/llmtools/check_cross_platform.py` (config
+  `configs/llmtools/check_cross_platform.yaml`, at commit `e3f9dbf`) ->
+  `results/llmtools/check_cross_platform.json`. Re-ran seed 21000000 of Fase
+  IDEAHCI-2 (SMART_START reference, rs, rls, nsga2; unchanged runner functions)
+  on the Windows PC (Windows 11, x86-64, Python 3.12.10, numpy 2.0.2) and compared
+  every stored value of `results/ideahci/phase2_baselines.json` (made on the
+  Apple Silicon Mac, Python 3.9.6): integers, booleans and strings exactly,
+  floats within 1e-9. Diagnostic only (one seed): it decides whether
+  simulator-only work may be split between machines
+  (docs/FASE_LLMTOOLS_0_SPEC.md 3.1), it is not a paper finding. What it
+  showed, read from the artifact: 0 mismatches in all four units (reference
+  86 values, rs 9201, rls 6766, nsga2 9123); largest float difference
+  4.4e-16; 9,800 of 10,450 floats bit-identical.
