@@ -91,12 +91,17 @@
   langkah; tiap langkah mengubah 1–5 parameter) + 20% acak seragam atas seluruh rentang.
   Desain yang melanggar lore tetap ikut. Desain yang sama persis dengan data uji dibuang.
 - **Seleksi model:** gradient boosting vs MLP ensemble yang ada di repo, 5-fold CV hanya pada
-  data latih, kriteria MAE D; seri → gradient boosting.
+  data latih, kriteria MAE D; seri → gradient boosting. Rincian (keputusan manusia
+  2026-12-08): target 6 sel dengan D̂ dihitung darinya, grid kecil 6 kandidat, seed data —
+  `docs/FASE_LLMTOOLS_2_SPEC.md`.
 - **Gerbang validasi** (dikunci sebelum pelatihan; diuji **sekali saja**). Lolos jika ketiganya
   terpenuhi: (1) galat absolut D lebih kecil daripada prediktor konstan, signifikan (Wilcoxon
   berpasangan per desain, p < 0,05); (2) MAE D ≤ 5 pp; (3) Spearman(prediksi, D) ≥ 0,7.
-  Data uji: 198 usulan LLM yang bisa dipakai dari paper lama, disimulasikan ulang
-  20.000 game/sel; tidak boleh dipakai melatih.
+  Prediktor konstan = median D data latih (keputusan manusia 2026-12-08).
+  Data uji: usulan LLM yang bisa dipakai dari paper lama (198), disimulasikan ulang
+  20.000 game/sel; tidak boleh dipakai melatih. **Keputusan manusia 2026-12-08:** 5 dari 198
+  usulan punya θ yang sama persis dengan usulan lain, jadi dipakai **193 desain berbeda**,
+  masing-masing sekali.
 - **Jika gagal:** lengan 5 dan 6 tidak dijalankan, H2 gugur dan dilaporkan sebagai hasil
   negatif, desain turun ke 2 × 2.
 - **Biaya latih** dilaporkan terpisah dan diamortisasi: 10.000 / (50 seed × 2 lengan) = 100
