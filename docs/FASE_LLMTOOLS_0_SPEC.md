@@ -15,8 +15,8 @@
 > keputusan manusia yang dicatat beserta tanggal dan alasannya.
 >
 > **Catatan:** `docs/IMPLEMENTATION_PLAN.md` yang dirujuk `CLAUDE.md` tidak ada di repo
-> (lihat juga `docs/STATUS_REPORT.md` bagian 0). Urutan fase studi ini diusulkan di §6 dan
-> berlaku setelah disetujui manusia.
+> (lihat juga `docs/STATUS_REPORT.md` bagian 0). Urutan fase studi ini ada di §6
+> (disetujui manusia 2026-12-08).
 
 ## Status
 
@@ -267,7 +267,7 @@ Daya uji (arah yang lebih lemah), dari artifact:
 
 ---
 
-## 6. Usulan urutan fase (perlu persetujuan manusia)
+## 6. Urutan fase (disetujui manusia 2026-12-08)
 
 | Fase | Isi | Mesin |
 |---|---|---|
@@ -296,7 +296,6 @@ thinking (2, 4, 6), yang baru diketahui dari pilot.
 ## 8. Berhenti dan tanya manusia
 
 - Venue dan jadwal artikel (ditunda).
-- Persetujuan urutan fase §6.
 - Blok seed untuk data surrogate (spec LLMTOOLS-2).
 - `CLAUDE.md` masih merujuk `docs/IMPLEMENTATION_PLAN.md` (tidak ada) dan spec aktif
   `docs/FASE_E9_SPEC.md`: apakah rujukan itu diperbarui ke spec ini.
