@@ -1,0 +1,195 @@
+{
+ "experiment": "llmtools_surrogate_cv",
+ "spec": "docs/FASE_LLMTOOLS_2_SPEC.md#4",
+ "config": "configs/llmtools/surrogate_cv.yaml",
+ "provenance": {
+  "git_commit": "1d05b0d05999864cbe0fef5e9dc3e8bd31b5dde1",
+  "git_branch": "llm-tools",
+  "git_dirty": false,
+  "python_version": "3.12.10",
+  "platform": "Windows-11-10.0.22000-SP0",
+  "library_versions": {
+   "numpy": "2.0.2",
+   "matplotlib": "3.9.4"
+  },
+  "timestamp_utc": "2026-12-08T13:28:27+00:00"
+ },
+ "fingerprint": {
+  "train_sha256": "811c09eca7ebe03688ef9b4ce87af00a330fbcfa79cc4f678ecb9f84b0b0de9f",
+  "fold_seed": 90000001,
+  "n_folds": 5,
+  "code": {
+   "src/surrogate": "146d00789bd21524dac4c56f9b70070273c8486b",
+   "src/metrics": "146d00789bd21524dac4c56f9b70070273c8486b",
+   "experiments/llmtools/surrogate_cv.py": "146d00789bd21524dac4c56f9b70070273c8486b"
+  }
+ },
+ "input": "results\\llmtools\\surrogate_train_data.json",
+ "n_designs": 10000,
+ "cell_keys": [
+  "SATWIKA_vs_RAJASIKA",
+  "SATWIKA_vs_TAMASIKA",
+  "RAJASIKA_vs_SATWIKA",
+  "RAJASIKA_vs_TAMASIKA",
+  "TAMASIKA_vs_SATWIKA",
+  "TAMASIKA_vs_RAJASIKA"
+ ],
+ "parameter_order": [
+  "rjs_balarama_cost",
+  "rjs_balarama_dmg",
+  "rjs_balarama_hp",
+  "rjs_karna_cost",
+  "rjs_karna_dmg",
+  "rjs_karna_hp",
+  "rjs_karna_recoil",
+  "stw_arjuna_hp",
+  "stw_arjuna_pasupati_cost",
+  "stw_arjuna_pasupati_dmg",
+  "stw_yudhistira_cost_satwika",
+  "stw_yudhistira_cost_univ",
+  "stw_yudhistira_dmg",
+  "stw_yudhistira_dr",
+  "stw_yudhistira_heal",
+  "stw_yudhistira_hp",
+  "tms_duryodana_angkara_cost",
+  "tms_duryodana_angkara_dmg",
+  "tms_duryodana_hp",
+  "tms_duryodana_scale_value",
+  "tms_sengkuni_cost_tamasika",
+  "tms_sengkuni_cost_univ",
+  "tms_sengkuni_dmg",
+  "tms_sengkuni_hp",
+  "tms_sengkuni_mill"
+ ],
+ "fold_sizes": [
+  2000,
+  2000,
+  2000,
+  2000,
+  2000
+ ],
+ "candidates": {
+  "gb_60_d3": {
+   "mae_d": 5.237991086961173,
+   "mae_per_cell": [
+    7.087682631144965,
+    12.117387080919471,
+    7.068388958023101,
+    12.104340720919497,
+    12.144861308453054,
+    12.094546216669727
+   ],
+   "spearman_d": 0.5159296960846155,
+   "time_s": 313.21013159998984,
+   "candidate": {
+    "name": "gb_60_d3",
+    "family": "gb",
+    "n_estimators": 60,
+    "max_depth": 3,
+    "hidden_dim": null
+   }
+  },
+  "gb_60_d5": {
+   "mae_d": 4.0838646585811915,
+   "mae_per_cell": [
+    5.6260193243538135,
+    9.22709751512048,
+    5.606797656504482,
+    9.24737841498028,
+    9.295379745049136,
+    9.21828294839026
+   ],
+   "spearman_d": 0.542639410243481,
+   "time_s": 882.6834369999997,
+   "candidate": {
+    "name": "gb_60_d5",
+    "family": "gb",
+    "n_estimators": 60,
+    "max_depth": 5,
+    "hidden_dim": null
+   }
+  },
+  "gb_300_d3": {
+   "mae_d": 6.919752844616359,
+   "mae_per_cell": [
+    6.7700660585176635,
+    10.909182076701896,
+    6.753466342488466,
+    10.526526205460558,
+    10.863087133947905,
+    10.502686136178133
+   ],
+   "spearman_d": 0.5572818280833558,
+   "time_s": 1327.5105047000106,
+   "candidate": {
+    "name": "gb_300_d3",
+    "family": "gb",
+    "n_estimators": 300,
+    "max_depth": 3,
+    "hidden_dim": null
+   }
+  },
+  "gb_300_d5": {
+   "mae_d": 5.129444029369265,
+   "mae_per_cell": [
+    5.3756415453042665,
+    8.630997062018839,
+    5.337358939639457,
+    8.82191663841427,
+    8.652288304359907,
+    8.800553085705571
+   ],
+   "spearman_d": 0.5402231760734639,
+   "time_s": 3854.884618800017,
+   "candidate": {
+    "name": "gb_300_d5",
+    "family": "gb",
+    "n_estimators": 300,
+    "max_depth": 5,
+    "hidden_dim": null
+   }
+  },
+  "mlp_h16": {
+   "mae_d": 9.16331519450303,
+   "mae_per_cell": [
+    13.36003691121743,
+    22.33548789998741,
+    13.329443218359543,
+    25.81762101150989,
+    22.400672806917775,
+    26.00243872985112
+   ],
+   "spearman_d": 0.43698709083032083,
+   "time_s": 651.0036681999918,
+   "candidate": {
+    "name": "mlp_h16",
+    "family": "mlp",
+    "n_estimators": null,
+    "max_depth": null,
+    "hidden_dim": 16
+   }
+  },
+  "mlp_h64": {
+   "mae_d": 9.435487411297002,
+   "mae_per_cell": [
+    13.395502980738698,
+    21.044060881704887,
+    13.381086376256071,
+    18.72348935927005,
+    21.228210261102237,
+    18.62813607896056
+   ],
+   "spearman_d": 0.35303337869602947,
+   "time_s": 2113.0045217000006,
+   "candidate": {
+    "name": "mlp_h64",
+    "family": "mlp",
+    "n_estimators": null,
+    "max_depth": null,
+    "hidden_dim": 64
+   }
+  }
+ },
+ "winner": "gb_60_d5",
+ "note": "Test data were not read (spec 3-4)."
+}
