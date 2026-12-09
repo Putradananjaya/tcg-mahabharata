@@ -35,7 +35,7 @@
 > dari 50%, sehingga kedua kandidat MLP kemungkinan kalah dari GB; hal ini dilaporkan di paper,
 > tanpa menambah pilihan tuning baru.
 
-## Status: SELESAI, menunggu penutupan manusia (2026-12-09)
+## Status: SELESAI (ditutup manusia 2026-12-09)
 
 | Langkah | Status | Bukti |
 |---|---|---|
@@ -221,4 +221,3 @@ prediktor konstan 50 sudah dekat.
   (data latih dan uji) tidak terpengaruh.
 - Rincian galat per rentang D (eksploratori, dari `per_design` di artifact) akan dibuat dengan
   script di LLMTOOLS-5, bukan dikutip dari sini.
-
