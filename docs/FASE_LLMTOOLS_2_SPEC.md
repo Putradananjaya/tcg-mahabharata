@@ -35,17 +35,17 @@
 > dari 50%, sehingga kedua kandidat MLP kemungkinan kalah dari GB; hal ini dilaporkan di paper,
 > tanpa menambah pilihan tuning baru.
 
-## Status
+## Status: SELESAI, menunggu penutupan manusia (2026-12-09)
 
 | Langkah | Status | Bukti |
 |---|---|---|
 | 1. Spec ini | selesai | commit spec |
-| 2. Kode + unit test (§2–6), tanpa run panjang | selesai, menunggu tinjauan manusia (§8) | `src/surrogate/llmtools_data.py`, `src/surrogate/llmtools_models.py`, `src/metrics/rank_correlation.py`, `src/tools/surrogate_tool.py`, `experiments/llmtools/surrogate_{data,cv,gate}.py` |
+| 2. Kode + unit test (§2–6), tanpa run panjang | selesai, ditinjau manusia (2026-12-08) | `src/surrogate/llmtools_data.py`, `src/surrogate/llmtools_models.py`, `src/metrics/rank_correlation.py`, `src/tools/surrogate_tool.py`, `experiments/llmtools/surrogate_{data,cv,gate}.py` |
 | 3. Data latih: 10.000 desain × 2.000 game/sel (§2) | selesai | `results/llmtools/surrogate_train_data.json` (PC, 4 proses; 16,67 jam CPU simulasi) |
 | 4. Data uji: 193 desain × 20.000 game/sel (§3) | selesai | `results/llmtools/surrogate_test_data.json` (193 desain, 198 usulan) |
-| 5. Seleksi model: 5-fold CV, 6 kandidat (§4) | belum | — |
-| 6. CLAIMS_LEDGER: baris gerbang berstatus `planned` **sebelum** gerbang | selesai | bagian LLMTOOLS-2 di `CLAIMS_LEDGER.md` |
-| 7. Model final + gerbang, sekali (§5) | belum | — |
+| 5. Seleksi model: 5-fold CV, 6 kandidat (§4) | selesai | `results/llmtools/surrogate_cv.json`: pemenang `gb_60_d5` (§9) |
+| 6. CLAIMS_LEDGER: baris gerbang berstatus `planned` **sebelum** gerbang | selesai; kini `verified` | bagian LLMTOOLS-2 di `CLAIMS_LEDGER.md` |
+| 7. Model final + gerbang, sekali (§5) | selesai, **LOLOS** | `results/llmtools/surrogate_gate.json`, `results/llmtools/surrogate_model.pkl` (commit `5e87a04`) |
 
 ---
 
@@ -170,3 +170,55 @@ Angka di contoh ini hanya tata letak, bukan hasil. X diisi dari artifact gerbang
 - Setelah langkah 5: tunjukkan hasil CV sebelum gerbang.
 - Setelah langkah 7: laporkan hasil gerbang apa adanya; keputusan desain 3 × 2 atau 2 × 2
   mengikuti aturan di §5, bukan dirundingkan ulang.
+
+---
+
+## 9. Hasil (dari artifact, dicatat 2026-12-09)
+
+### 9.1 Seleksi model (langkah 5, PC, commit `1d05b0d`)
+
+| Kandidat | MAE D CV (pp) | Spearman D CV | MAE per sel rata-rata (pp) |
+|---|---|---|---|
+| gb_60_d3 | 5,238 | 0,516 | 10,44 |
+| **gb_60_d5** | **4,084** | 0,543 | 8,04 |
+| gb_300_d3 | 6,920 | 0,557 | 9,39 |
+| gb_300_d5 | 5,129 | 0,540 | 7,60 |
+| mlp_h16 | 9,163 | 0,437 | 20,54 |
+| mlp_h64 | 9,435 | 0,353 | 17,73 |
+
+Pemenang menurut aturan §4: **gb_60_d5**.
+
+### 9.2 Pengamatan sebelum gerbang (2026-12-09, sebelum `surrogate_gate.py` dijalankan; data uji tidak dibaca)
+
+- Lebih banyak pohon menurunkan MAE per sel tetapi menaikkan MAE D (contoh: gb_300_d5 7,60 vs gb_60_d5
+  8,04 per sel; 5,13 vs 4,08 untuk D). Dugaan: prediksi sel yang lebih ekstrem diperbesar oleh
+  maksimum di D̂. Bukan bug; pemenang tetap sesuai aturan.
+- Data latih jenuh: 75% desain punya D ≥ 49,9; hanya 185 desain (1,8%) dengan D < 30 dan 3 desain
+  dengan D < 10. Penyebab: cara sampling yang dikunci (θ0 sendiri D ≈ 49,8; desain acak umumnya timpang).
+- Spearman CV semua kandidat (0,35–0,56) di bawah ambang gerbang 0,7.
+- Keputusan manusia: gerbang dijalankan **sesuai yang dikunci**, tanpa mengubah data latih.
+
+### 9.3 Gerbang (langkah 7, sekali; PC, commit `cb41f72`, `git_dirty: false`)
+
+| Syarat | Nilai | Ambang | Hasil |
+|---|---|---|---|
+| (1) galat \|D̂ − D\| vs prediktor konstan (median D latih = 50,0) | Wilcoxon eksak dua arah p = 2,0e-6; median selisih −0,11 pp; r = −0,39; MAE konstan 7,25 pp | p < 0,05 dan median < 0 | lolos |
+| (2) MAE D | 4,80 pp | ≤ 5 pp | lolos |
+| (3) Spearman(D̂, D) | 0,751 | ≥ 0,7 | lolos |
+
+**Gerbang LOLOS** (n = 193 desain). Sesuai Fase 0 §1.4: lengan 5 dan 6 dijalankan, H2 tetap,
+desain 3 × 2. **X = 4,8 pp** untuk label surrogate (§6).
+
+Catatan yang wajib ditulis di paper: margin syarat (2) dan (3) tipis; median selisih galat pada
+syarat (1) kecil (−0,11 pp) walau signifikan, karena banyak desain uji ber-D tinggi tempat
+prediktor konstan 50 sudah dekat.
+
+### 9.4 Catatan teknis
+
+- `inputs.cv_sha256` di artifact gerbang dihitung dari berkas di PC yang memakai akhir baris CRLF
+  (Windows menulis `\n` sebagai `\r\n`; git menyimpannya sebagai LF). Isinya sama: sha256 berkas di
+  repo dengan LF diubah ke CRLF cocok dengan nilai tercatat. Berkas JSON ringkas tanpa baris baru
+  (data latih dan uji) tidak terpengaruh.
+- Rincian galat per rentang D (eksploratori, dari `per_design` di artifact) akan dibuat dengan
+  script di LLMTOOLS-5, bukan dikutip dari sini.
+

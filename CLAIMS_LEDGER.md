@@ -452,7 +452,7 @@ was added before the surrogate data existed; its numbers are filled in from
 
 | Claim (paper text) | Config | Runner script | Artifact (results/) | Seeds | Status |
 |---|---|---|---|---|---|
-| The new surrogate (CV winner among 6 locked candidates, trained on 10,000 designs x 2,000 games per cell) [passes / fails] the pre-registered gate on 193 held-out LLM designs (20,000 games per cell): MAE of D = [ ] pp (threshold 5), Spearman = [ ] (threshold 0.7), absolute error vs the median-D constant predictor: Wilcoxon exact two-sided p = [ ], median difference [ ] pp. If it fails, arms 5-6 are not run and H2 lapses | `configs/llmtools/surrogate_gate.yaml` | `experiments/llmtools/surrogate_gate.py` | `results/llmtools/surrogate_gate.json` (`gate`) | training 300000000 + k x 20000; test 600000000 + j x 200000; folds 90000001 | planned |
+| The new surrogate (gradient boosting, 60 trees, depth 5: the 5-fold CV winner among 6 locked candidates, CV MAE of D 4.08 pp; trained on 10,000 designs x 2,000 games per cell) passes the pre-registered gate on 193 held-out LLM designs (20,000 games per cell): MAE of D = 4.80 pp (threshold 5), Spearman = 0.751 (threshold 0.7), absolute error vs the median-D constant predictor (50.0 pp; its MAE 7.25 pp): Wilcoxon exact two-sided p = 2.0e-6, rank-biserial r = -0.39, median difference -0.11 pp. Arms 5-6 run; H2 stays | `configs/llmtools/surrogate_gate.yaml` | `experiments/llmtools/surrogate_gate.py` | `results/llmtools/surrogate_gate.json` (`gate`); CV: `results/llmtools/surrogate_cv.json` | training 300000000 + k x 20000; test 600000000 + j x 200000; folds 90000001 | verified |
 
 ## Status legend
 
