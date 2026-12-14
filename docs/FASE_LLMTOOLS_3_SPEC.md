@@ -20,13 +20,17 @@
 > 5. **Pilot bertahap** (§5): tahap A memilih cara angkut di lengan 3 saja; tahap B mengukur
 >    lengan 2 dan 4 dengan cara angkut terpilih. Perbedaan dari Fase 0 §1.6: perbandingan cara
 >    angkut hanya di lengan 3.
+>
+> **Keputusan manusia (2026-12-14):** 6. **Balasan dibaca ketat**, sama dengan paper lama: seluruh
+> teks balasan harus satu objek JSON (spasi di awal/akhir boleh). Teks pengantar atau pembungkus
+> ```` ``` ```` membuat balasan "bukan keduanya" (gagal format). Berlaku untuk kedua cara angkut.
 
 ## Status
 
 | Langkah | Status | Bukti |
 |---|---|---|
 | 1. Spec ini | selesai | commit spec |
-| 2. Kode + unit test (§1–4, §6), dengan LLM tiruan; tanpa Ollama | belum | — |
+| 2. Kode + unit test (§1–4, §6), dengan LLM tiruan; tanpa Ollama | selesai, menunggu tinjauan manusia | `src/agents_llm/tool_{designer,transports,prompts}.py`, `experiments/llmtools/pilot.py`, `configs/llmtools/pilot.yaml`, `tests/test_llmtools_{tool_designer,transports,tool_prompts,pilot_runner}.py` |
 | 3. Pilot tahap A: lengan 3 × 2 seed × 2 cara angkut (§5.1) | belum | — |
 | 4. Pilot tahap B: lengan 2 dan 4 × 2 seed, cara angkut terpilih (§5.2) | belum | — |
 | 5. Penetapan `num_predict`, `num_ctx`, cara angkut; proyeksi waktu (§5.3) | belum | — |
@@ -126,7 +130,9 @@ After that, give your final proposal as described in the task.
   pesan asisten dikembalikan apa adanya, dan template model yang menentukan apakah thinking
   giliran sebelumnya dipakai.
 - Satu giliran dengan beberapa panggilan alat: setiap panggilan dihitung dan dijalankan
-  berurutan sampai kuota habis; panggilan di luar kuota tidak dijalankan dan dicatat.
+  berurutan sampai kuota habis; panggilan di luar kuota tidak dijalankan, tidak dibalas, dan
+  dicatat. Panggilan dengan nama fungsi lain atau tanpa argumen `changes` dihitung sebagai
+  panggilan tidak sah dan dibalas galat alat (seperti LLMTOOLS-1 §3).
 - Setelah 5 panggilan, dan untuk lengan 1–2: tanpa `tools`, dengan `format` = skema usulan.
   Risiko issue Ollama #14645 (`format` diabaikan di `/api/chat` saat thinking mati) diukur di
   tahap A.

@@ -1,0 +1,56 @@
+# LLMTOOLS-3 pilot (docs/FASE_LLMTOOLS_3_SPEC.md 5): runner for the six arms, stages A and B.
+#
+# Like the other configs in this repo, this file documents the run; the modules
+# below and experiments/llmtools/pilot.py define the same constants.
+
+extends: ../base.yaml
+
+experiment:
+  id: llmtools_pilot
+  runner: experiments/llmtools/pilot.py
+  designer: src/agents_llm/tool_designer.py::run_tool_designer
+  transports: src/agents_llm/tool_transports.py   # json (/api/generate), native (/api/chat + tools)
+  prompts: src/agents_llm/tool_prompts.py          # approved tool section (2026-12-09)
+
+model:                          # Fase 0 3.2; the runner stops on any other version or build
+  tag: "qwen3.5:9b"
+  build_id: 56671c2ab938        # GGUF Q4_K_M, runner llamacpp
+  ollama_version: 0.40.21
+  modelfile_defaults: recorded in the artifact (presence_penalty, top_k, top_p)
+
+arms:                           # spec 1
+  1: {tool: none, think: false}
+  2: {tool: none, think: true}
+  3: {tool: mechanics_calculator, think: false}
+  4: {tool: mechanics_calculator, think: true}
+  5: {tool: surrogate, think: false}   # label "mean error +/- 4.8 pp" (gate artifact, unchanged)
+  6: {tool: surrogate, think: true}
+
+designer:                       # old paper's design v2, unchanged
+  mode: sim_lore
+  k_max: 10
+  max_changes: 5
+  max_tool_calls_per_proposal: 5
+  n_feedback: 2000
+  n_validate: 20000
+  llm_seed: run_seed + iteration (every turn of the iteration)
+  tool_calls_carried_to_next_iteration: false   # decision 2, 2026-12-09
+  reply_reading: strict, the whole text is one JSON object   # decision 6, 2026-12-14
+
+pilot:                          # spec 5
+  seeds: [70000000, 70200000]   # src/infrastructure/llmtools_seeds.py::PILOT_SEEDS
+  num_ctx: 32768                # 24576 only if 32768 does not fit in memory (--num-ctx, recorded)
+  num_predict: 16384
+  call_timeout_s: 7200
+  temperature: 0.7
+  stage_A: arm 3 x 2 seeds x {json, native}; order json,native then native,json
+  stage_B: arms 2 and 4 with the transport chosen in stage A; one seed per command, 70000000 first
+  format_failure: unreadable reply, or final proposal failing the schema or BOUNDS (per turn)
+  choice: lower failure rate over all turns; exactly equal -> json
+
+sessions:
+  checkpoints: results/llmtools/checkpoints/pilot/{stem}.json      # every iteration, not committed
+  guard: results/llmtools/checkpoints/pilot/{stem}.meta.json       # digest, Ollama version, settings, code
+output:
+  stage_A: results/llmtools/pilot_stage_a.json
+  stage_B: results/llmtools/pilot_stage_b.json

@@ -9,6 +9,10 @@ field for qwen3.5 models when thinking is disabled, while /api/generate still
 enforces it. Every proposal is validated in Python anyway
 (src.agents_llm.theta_schema), so a format failure shows up in the data
 instead of being hidden.
+
+/api/chat (build_chat_payload, chat) is added for the follow-up study only: the
+"native" transport of docs/FASE_LLMTOOLS_3_SPEC.md 3.3, which passes a tool
+through Ollama's own `tools` field. Its pilot measures the risk above.
 """
 from __future__ import annotations
 
@@ -105,6 +109,52 @@ def generate(payload: dict, host: str = DEFAULT_HOST, timeout: float = 900) -> d
     return {
         "response": body.get("response"),
         "thinking": body.get("thinking"),
+        "done_reason": body.get("done_reason"),
+        "wall_latency_s": wall_latency_s,
+        "total_duration_s": _seconds(body.get("total_duration")),
+        "load_duration_s": _seconds(body.get("load_duration")),
+        "prompt_eval_count": body.get("prompt_eval_count"),
+        "eval_count": body.get("eval_count"),
+        "eval_duration_s": _seconds(body.get("eval_duration")),
+    }
+
+
+def build_chat_payload(model: str, messages: list, options: dict, schema=None, tools=None,
+                       think=None, keep_alive=None) -> dict:
+    """Request body for a non-streaming /api/chat call.
+
+    `format` is sent only with a schema and `tools` only when given: while a tool is
+    offered the transport sends no schema (spec LLMTOOLS-3 3.3). `think` and
+    `keep_alive` as in build_generate_payload. Messages are copied, never shared.
+    """
+    payload = {
+        "model": model,
+        "messages": [dict(message) for message in messages],
+        "options": dict(options),
+        "stream": False,
+    }
+    if schema is not None:
+        payload["format"] = schema
+    if tools:
+        payload["tools"] = list(tools)
+    if think is not None:
+        payload["think"] = think
+    if keep_alive is not None:
+        payload["keep_alive"] = keep_alive
+    return payload
+
+
+def chat(payload: dict, host: str = DEFAULT_HOST, timeout: float = 900) -> dict:
+    """Send one /api/chat request and return the assistant message with timing and token counts."""
+    start = time.perf_counter()
+    body = _request(host, "/api/chat", payload, timeout=timeout)
+    wall_latency_s = time.perf_counter() - start
+    message = body.get("message") or {}
+    return {
+        "message": message,
+        "content": message.get("content"),
+        "thinking": message.get("thinking"),
+        "tool_calls": message.get("tool_calls"),
         "done_reason": body.get("done_reason"),
         "wall_latency_s": wall_latency_s,
         "total_duration_s": _seconds(body.get("total_duration")),
