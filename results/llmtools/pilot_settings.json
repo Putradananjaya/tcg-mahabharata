@@ -1,0 +1,507 @@
+{
+  "experiment": "llmtools_pilot_settings",
+  "spec": "docs/FASE_LLMTOOLS_3_SPEC.md#5.3",
+  "config": "configs/llmtools/pilot_settings.yaml",
+  "provenance": {
+    "git_commit": "103221704e0a09dff19b5ebab9cb23e62cb0b084",
+    "git_branch": "llm-tools",
+    "git_dirty": false,
+    "python_version": "3.12.10",
+    "platform": "Windows-11-10.0.22000-SP0",
+    "library_versions": {
+      "numpy": "2.0.2",
+      "matplotlib": "3.9.4"
+    },
+    "timestamp_utc": "2026-12-17T00:27:11+00:00"
+  },
+  "inputs": {
+    "stage_a": {
+      "path": "results/llmtools/pilot_stage_a.json",
+      "sha256": "9fe4938aeb3d2bfcbb816444b49034e9f4046ee0f3239536850a4b4f7fb7a88d"
+    },
+    "stage_b": {
+      "path": "results/llmtools/pilot_stage_b.json",
+      "sha256": "2944075068252ee261aa3b65a1ba38aa36d399d48f10b17cd5d21d0c830cc4cf"
+    }
+  },
+  "decisions": {
+    "7_num_ctx": "num_ctx = ceil(1.5 x longest prompt) + num_predict (2026-12-17)",
+    "8_num_predict": "num_predict = ceil(1.5 x longest output), the rule as written (2026-12-17)",
+    "9_seeds": "arms 4 and 6 (exploratory) with the first 10 main seeds; others 50 (2026-12-17)"
+  },
+  "transport": "json",
+  "settings": {
+    "longest_output_tokens": 16384,
+    "longest_output_cut_at_pilot_limit": true,
+    "longest_prompt_tokens": 5310,
+    "num_predict": 24576,
+    "num_ctx": 32541,
+    "num_ctx_by_rule_as_written": 7965,
+    "turns_stopped_by_rule_as_written": 58,
+    "n_turns": 58
+  },
+  "format_failures": {
+    "stage_a_by_transport": {
+      "json": {
+        "n_runs": 2,
+        "n_turns": 23,
+        "n_format_failures": 0,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.14311661845042678
+        ]
+      },
+      "native": {
+        "n_runs": 2,
+        "n_turns": 68,
+        "n_format_failures": 14,
+        "rate": 0.20588235294117646,
+        "wilson95": [
+          0.12679560879520632,
+          0.31642282445189396
+        ]
+      }
+    },
+    "chosen_transport_no_thinking": {
+      "k": 0,
+      "n": 23,
+      "rate": 0.0,
+      "wilson95": [
+        0.0,
+        0.14311661845042678
+      ]
+    },
+    "chosen_transport_thinking": {
+      "k": 5,
+      "n": 35,
+      "rate": 0.14285714285714285,
+      "wilson95": [
+        0.06260231079433716,
+        0.29375554086595146
+      ]
+    },
+    "thinking_failures_that_were_cut_at_the_limit": 5
+  },
+  "thinking": {
+    "turns_cut_at_pilot_limit": {
+      "k": 5,
+      "n": 35,
+      "rate": 0.14285714285714285,
+      "wilson95": [
+        0.06260231079433716,
+        0.29375554086595146
+      ]
+    },
+    "output_tokens_median": 10727,
+    "output_tokens_median_no_thinking": 568,
+    "generation_tokens_per_s_median": 2.9164392145121667
+  },
+  "tool_use": {
+    "stageA_arm3_mechanics_calculator_think_off_json_seed70000000": {
+      "arm": 3,
+      "transport": "json",
+      "seed": 70000000,
+      "n_iterations": 10,
+      "n_tool_calls": 2,
+      "n_invalid_tool_calls": 0,
+      "n_iterations_with_a_call": 2,
+      "n_tool_calls_not_run": 0
+    },
+    "stageA_arm3_mechanics_calculator_think_off_native_seed70000000": {
+      "arm": 3,
+      "transport": "native",
+      "seed": 70000000,
+      "n_iterations": 10,
+      "n_tool_calls": 29,
+      "n_invalid_tool_calls": 1,
+      "n_iterations_with_a_call": 8,
+      "n_tool_calls_not_run": 0
+    },
+    "stageA_arm3_mechanics_calculator_think_off_native_seed70200000": {
+      "arm": 3,
+      "transport": "native",
+      "seed": 70200000,
+      "n_iterations": 10,
+      "n_tool_calls": 19,
+      "n_invalid_tool_calls": 0,
+      "n_iterations_with_a_call": 8,
+      "n_tool_calls_not_run": 0
+    },
+    "stageA_arm3_mechanics_calculator_think_off_json_seed70200000": {
+      "arm": 3,
+      "transport": "json",
+      "seed": 70200000,
+      "n_iterations": 10,
+      "n_tool_calls": 1,
+      "n_invalid_tool_calls": 0,
+      "n_iterations_with_a_call": 1,
+      "n_tool_calls_not_run": 0
+    },
+    "stageB_arm2_no_tool_think_on_json_seed70000000": {
+      "arm": 2,
+      "transport": "json",
+      "seed": 70000000,
+      "n_iterations": 10,
+      "n_tool_calls": 0,
+      "n_invalid_tool_calls": 0,
+      "n_iterations_with_a_call": 0,
+      "n_tool_calls_not_run": 0
+    },
+    "stageB_arm4_mechanics_calculator_think_on_json_seed70000000": {
+      "arm": 4,
+      "transport": "json",
+      "seed": 70000000,
+      "n_iterations": 10,
+      "n_tool_calls": 0,
+      "n_invalid_tool_calls": 0,
+      "n_iterations_with_a_call": 0,
+      "n_tool_calls_not_run": 0
+    },
+    "stageB_arm2_no_tool_think_on_json_seed70200000": {
+      "arm": 2,
+      "transport": "json",
+      "seed": 70200000,
+      "n_iterations": 5,
+      "n_tool_calls": 0,
+      "n_invalid_tool_calls": 0,
+      "n_iterations_with_a_call": 0,
+      "n_tool_calls_not_run": 0
+    },
+    "stageB_arm4_mechanics_calculator_think_on_json_seed70200000": {
+      "arm": 4,
+      "transport": "json",
+      "seed": 70200000,
+      "n_iterations": 10,
+      "n_tool_calls": 0,
+      "n_invalid_tool_calls": 0,
+      "n_iterations_with_a_call": 0,
+      "n_tool_calls_not_run": 0
+    }
+  },
+  "timing": {
+    "run_hours": {
+      "stageA_arm3_mechanics_calculator_think_off_json_seed70000000": {
+        "arm": 3,
+        "think": false,
+        "seed": 70000000,
+        "hours": 0.8458333333333333
+      },
+      "stageA_arm3_mechanics_calculator_think_off_json_seed70200000": {
+        "arm": 3,
+        "think": false,
+        "seed": 70200000,
+        "hours": 0.7841666666666667
+      },
+      "stageB_arm2_no_tool_think_on_json_seed70000000": {
+        "arm": 2,
+        "think": true,
+        "seed": 70000000,
+        "hours": 11.213611111111112
+      },
+      "stageB_arm4_mechanics_calculator_think_on_json_seed70000000": {
+        "arm": 4,
+        "think": true,
+        "seed": 70000000,
+        "hours": 9.892777777777777
+      },
+      "stageB_arm2_no_tool_think_on_json_seed70200000": {
+        "arm": 2,
+        "think": true,
+        "seed": 70200000,
+        "hours": 4.163333333333333
+      },
+      "stageB_arm4_mechanics_calculator_think_on_json_seed70200000": {
+        "arm": 4,
+        "think": true,
+        "seed": 70200000,
+        "hours": 5.583055555555555
+      }
+    },
+    "minutes_per_turn_median_thinking": 60.34528403333316,
+    "minutes_per_turn_median_no_thinking": 3.0142898833333374,
+    "extra_hours_per_thinking_run_upper": 0.9753141537428666
+  },
+  "projection_days": {
+    "a_plan_6x50": {
+      "seeds_per_thinking_arm": {
+        "2": 50,
+        "4": 50,
+        "6": 50
+      },
+      "n_thinking_runs": 150,
+      "days_mean": 53.30121527777778,
+      "days_low": 31.114583333333332,
+      "days_high": 81.27453290533737
+    },
+    "b_arms_4_6_with_10_seeds": {
+      "seeds_per_thinking_arm": {
+        "2": 50,
+        "4": 10,
+        "6": 10
+      },
+      "n_thinking_runs": 70,
+      "days_mean": 27.59056712962963,
+      "days_low": 17.236805555555556,
+      "days_high": 40.644782022490766
+    },
+    "c_arms_4_6_dropped": {
+      "seeds_per_thinking_arm": {
+        "2": 50,
+        "4": 0,
+        "6": 0
+      },
+      "n_thinking_runs": 50,
+      "days_mean": 21.16290509259259,
+      "days_low": 13.767361111111109,
+      "days_high": 30.48734430177912
+    },
+    "d_thinking_dropped": {
+      "seeds_per_thinking_arm": {
+        "2": 0,
+        "4": 0,
+        "6": 0
+      },
+      "n_thinking_runs": 0,
+      "days_mean": 5.093749999999999,
+      "days_low": 5.093749999999999,
+      "days_high": 5.093749999999999
+    }
+  },
+  "chosen_option": "b_arms_4_6_with_10_seeds",
+  "main_experiment_seeds": {
+    "1": [
+      50000000,
+      50200000,
+      50400000,
+      50600000,
+      50800000,
+      51000000,
+      51200000,
+      51400000,
+      51600000,
+      51800000,
+      52000000,
+      52200000,
+      52400000,
+      52600000,
+      52800000,
+      53000000,
+      53200000,
+      53400000,
+      53600000,
+      53800000,
+      54000000,
+      54200000,
+      54400000,
+      54600000,
+      54800000,
+      55000000,
+      55200000,
+      55400000,
+      55600000,
+      55800000,
+      56000000,
+      56200000,
+      56400000,
+      56600000,
+      56800000,
+      57000000,
+      57200000,
+      57400000,
+      57600000,
+      57800000,
+      58000000,
+      58200000,
+      58400000,
+      58600000,
+      58800000,
+      59000000,
+      59200000,
+      59400000,
+      59600000,
+      59800000
+    ],
+    "2": [
+      50000000,
+      50200000,
+      50400000,
+      50600000,
+      50800000,
+      51000000,
+      51200000,
+      51400000,
+      51600000,
+      51800000,
+      52000000,
+      52200000,
+      52400000,
+      52600000,
+      52800000,
+      53000000,
+      53200000,
+      53400000,
+      53600000,
+      53800000,
+      54000000,
+      54200000,
+      54400000,
+      54600000,
+      54800000,
+      55000000,
+      55200000,
+      55400000,
+      55600000,
+      55800000,
+      56000000,
+      56200000,
+      56400000,
+      56600000,
+      56800000,
+      57000000,
+      57200000,
+      57400000,
+      57600000,
+      57800000,
+      58000000,
+      58200000,
+      58400000,
+      58600000,
+      58800000,
+      59000000,
+      59200000,
+      59400000,
+      59600000,
+      59800000
+    ],
+    "3": [
+      50000000,
+      50200000,
+      50400000,
+      50600000,
+      50800000,
+      51000000,
+      51200000,
+      51400000,
+      51600000,
+      51800000,
+      52000000,
+      52200000,
+      52400000,
+      52600000,
+      52800000,
+      53000000,
+      53200000,
+      53400000,
+      53600000,
+      53800000,
+      54000000,
+      54200000,
+      54400000,
+      54600000,
+      54800000,
+      55000000,
+      55200000,
+      55400000,
+      55600000,
+      55800000,
+      56000000,
+      56200000,
+      56400000,
+      56600000,
+      56800000,
+      57000000,
+      57200000,
+      57400000,
+      57600000,
+      57800000,
+      58000000,
+      58200000,
+      58400000,
+      58600000,
+      58800000,
+      59000000,
+      59200000,
+      59400000,
+      59600000,
+      59800000
+    ],
+    "4": [
+      50000000,
+      50200000,
+      50400000,
+      50600000,
+      50800000,
+      51000000,
+      51200000,
+      51400000,
+      51600000,
+      51800000
+    ],
+    "5": [
+      50000000,
+      50200000,
+      50400000,
+      50600000,
+      50800000,
+      51000000,
+      51200000,
+      51400000,
+      51600000,
+      51800000,
+      52000000,
+      52200000,
+      52400000,
+      52600000,
+      52800000,
+      53000000,
+      53200000,
+      53400000,
+      53600000,
+      53800000,
+      54000000,
+      54200000,
+      54400000,
+      54600000,
+      54800000,
+      55000000,
+      55200000,
+      55400000,
+      55600000,
+      55800000,
+      56000000,
+      56200000,
+      56400000,
+      56600000,
+      56800000,
+      57000000,
+      57200000,
+      57400000,
+      57600000,
+      57800000,
+      58000000,
+      58200000,
+      58400000,
+      58600000,
+      58800000,
+      59000000,
+      59200000,
+      59400000,
+      59600000,
+      59800000
+    ],
+    "6": [
+      50000000,
+      50200000,
+      50400000,
+      50600000,
+      50800000,
+      51000000,
+      51200000,
+      51400000,
+      51600000,
+      51800000
+    ]
+  },
+  "note": "Pilot data; never part of the analysis (spec 5)."
+}
