@@ -115,6 +115,8 @@ Metrik: **D** = deviasi terbesar dari 50% (pp) di 6 sel antar-faksi pada validas
 20.000 game/sel. Uji: **Wilcoxon signed-rank eksak dua arah**, berpasangan per seed;
 **Holm α = 0,05** atas 4 uji (3 uji jika H2 gugur). Efek minimum yang berarti (SESOI): **10 pp**.
 **50 seed** per lengan dan per baseline (keputusan manusia 2026-12-08, semula 45; alasan di §5).
+*Perubahan setelah pilot (keputusan manusia 2026-12-17, `docs/FASE_LLMTOOLS_3_SPEC.md` keputusan 9):
+lengan 4 dan 6 (eksploratori) hanya 10 seed utama pertama; H1–H4 dan lengannya tetap 50 seed.*
 
 | | Perbandingan | Pertanyaan |
 |---|---|---|
@@ -134,6 +136,9 @@ perbandingan dengan rls, nsga2, rs@100.
 - **Aturan penetapan (dikunci):** `num_predict` = output terpanjang × 1,5 dibulatkan ke atas;
   `num_ctx` = prompt terpanjang × 1,5 dibulatkan ke atas; format tool calling = yang tingkat
   gagalnya lebih rendah.
+  *Perubahan setelah pilot (keputusan manusia 2026-12-17, `docs/FASE_LLMTOOLS_3_SPEC.md`
+  keputusan 7): `num_ctx` = prompt terpanjang × 1,5 dibulatkan ke atas **+ `num_predict`**, karena
+  jendela Ollama memuat prompt dan output.*
 - Data pilot tidak masuk analisis; dilaporkan hanya sebagai pilot. Pilot dijalankan di mesin
   yang sama dengan eksperimen utama (§3.1).
 
@@ -280,7 +285,7 @@ Daya uji (arah yang lebih lemah), dari artifact:
 | LLMTOOLS-1 | kalkulator mekanik + antarmuka alat bersama; unit test terhadap nilai yang dihitung tangan | — |
 | LLMTOOLS-2 | data latih surrogate (±8–10 jam), simulasi ulang 198 data uji (±1,8 jam), seleksi model 5-fold CV, gerbang (sekali) | PC/Mac |
 | LLMTOOLS-3 | runner 6 lengan (alat interaktif, thinking) + pilot; penetapan `num_ctx`, `num_predict`, format tool calling | PC |
-| LLMTOOLS-4 | eksperimen utama (50 seed × 6 atau 4 lengan) + baseline 50 seed (±15,6 jam) | PC (LLM), PC/Mac (baseline) |
+| LLMTOOLS-4 | eksperimen utama (50 seed × lengan 1, 2, 3, 5; 10 seed × lengan 4, 6; ±28 hari, LLMTOOLS-3 §9.4) + baseline 50 seed (±15,6 jam) | PC (LLM), PC/Mac (baseline) |
 | LLMTOOLS-5 | analisis pra-registrasi (H1–H4, Holm), figure dari script | — |
 | LLMTOOLS-6 | penulisan; venue dan tenggat ditentukan manusia | — |
 

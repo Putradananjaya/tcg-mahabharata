@@ -24,6 +24,16 @@
 > **Keputusan manusia (2026-12-14):** 6. **Balasan dibaca ketat**, sama dengan paper lama: seluruh
 > teks balasan harus satu objek JSON (spasi di awal/akhir boleh). Teks pengantar atau pembungkus
 > ```` ``` ```` membuat balasan "bukan keduanya" (gagal format). Berlaku untuk kedua cara angkut.
+>
+> **Keputusan manusia (2026-12-17), setelah pilot (§9):**
+> 7. **`num_ctx` = ceil(1,5 × prompt terpanjang) + `num_predict`.** Aturan Fase 0 §1.6 apa adanya
+>    (1,5 × prompt terpanjang = 7.965) tidak menyisakan ruang untuk output di jendela Ollama dan
+>    memicu aturan batas konteks di 58 dari 58 giliran pilot. Penyimpangan dari aturan yang dikunci.
+> 8. **`num_predict` = ceil(1,5 × output terpanjang) = 24.576**, aturan apa adanya, walau output
+>    terpanjang terpotong di batas pilot (16.384). Teks thinking yang terpotong tidak berulang.
+> 9. **Lengan 4 dan 6 (eksploratori, Fase 0 §1.5) dengan 10 seed**: 10 seed utama pertama
+>    (i = 0–9), agar berpasangan dengan lengan lain. Lengan 1, 2, 3, 5 tetap 50 seed; H1–H4 tidak
+>    berubah. Penyimpangan dari Fase 0 §1.5 ("50 seed per lengan"), demi waktu (§9.5).
 
 ## Status
 
@@ -31,9 +41,11 @@
 |---|---|---|
 | 1. Spec ini | selesai | commit spec |
 | 2. Kode + unit test (§1–4, §6), dengan LLM tiruan; tanpa Ollama | selesai, menunggu tinjauan manusia | `src/agents_llm/tool_{designer,transports,prompts}.py`, `experiments/llmtools/pilot.py`, `configs/llmtools/pilot.yaml`, `tests/test_llmtools_{tool_designer,transports,tool_prompts,pilot_runner}.py` |
-| 3. Pilot tahap A: lengan 3 × 2 seed × 2 cara angkut (§5.1) | belum | — |
-| 4. Pilot tahap B: lengan 2 dan 4 × 2 seed, cara angkut terpilih (§5.2) | belum | — |
-| 5. Penetapan `num_predict`, `num_ctx`, cara angkut; proyeksi waktu (§5.3) | belum | — |
+| 3. Pilot tahap A: lengan 3 × 2 seed × 2 cara angkut (§5.1) | selesai: JSON terpilih | `results/llmtools/pilot_stage_a.json` |
+| 4. Pilot tahap B: lengan 2 dan 4 × 2 seed, cara angkut terpilih (§5.2) | selesai | `results/llmtools/pilot_stage_b.json` |
+| 5. Penetapan `num_predict`, `num_ctx`, cara angkut; proyeksi waktu (§5.3) | keputusan 7–9 selesai; artifact dibuat di PC | `experiments/llmtools/pilot_settings.py` → `results/llmtools/pilot_settings.json` |
+
+Fase: menunggu `pilot_settings.json` dan penutupan manusia.
 
 ---
 
@@ -191,3 +203,60 @@ dan laporkan waktu serta proyeksinya ke manusia sebelum seed 70.200.000.
 - Setelah langkah 2: tinjau kode sebelum pilot.
 - Setelah tahap A: tunjukkan tingkat gagal dan cara angkut terpilih.
 - Setelah seed pertama tahap B (§5.2) dan setelah §5.3.
+
+---
+
+## 9. Hasil pilot (2026-12-14 s.d. 2026-12-17)
+
+Semua angka dari `results/llmtools/pilot_stage_a.json`, `pilot_stage_b.json`, dan
+`pilot_settings.json` (§5.3). Data pilot tidak masuk analisis.
+
+### 9.1 Tahap A: cara angkut (lengan 3, thinking mati)
+
+| Cara angkut | Giliran | Gagal format | Tingkat | Wilson 95% | Panggilan alat (20 iterasi) | Waktu LLM per run |
+|---|---|---|---|---|---|---|
+| JSON | 23 | 0 | 0,000 | 0,000–0,143 | 3 | 0,82 / 0,76 jam |
+| bawaan | 68 | 14 (13 tidak terbaca, 1 usulan tidak sah) | 0,206 | 0,127–0,316 | 48 | 3,05 / 3,23 jam |
+
+Cara angkut terpilih: **JSON** (§4). Dengan JSON, model hampir tidak memanggil alat; temuan ini
+dilaporkan di paper.
+
+### 9.2 Tahap B: thinking (JSON)
+
+| Run | Giliran | Gagal format | Panggilan alat | Waktu LLM |
+|---|---|---|---|---|
+| lengan 2, seed 70.000.000 | 10 | 2 | — | 11,19 jam |
+| lengan 4, seed 70.000.000 | 10 | 3 | 0 | 9,87 jam |
+| lengan 2, seed 70.200.000 | 5 (diterima di iterasi 5) | 0 | — | 4,14 jam |
+| lengan 4, seed 70.200.000 | 10 | 0 | 0 | 5,56 jam |
+
+- Kelima gagal format adalah giliran yang **terpotong di `num_predict` 16.384** (`done_reason`
+  `length`): 5/35 = 0,143 (Wilson 95% 0,063–0,294); empat terpotong saat berpikir (tanpa teks
+  jawaban), satu di tengah JSON. Teks thinking yang terpotong tidak berulang (rasio kompresi ekor
+  dan baris berulang setara giliran thinking panjang yang selesai normal).
+- Output thinking: median 10.727 token (tanpa thinking: 568); kecepatan 2,92 token/s; median
+  60 menit per giliran (tanpa thinking: 3,0).
+
+### 9.3 Penetapan (keputusan 7 dan 8)
+
+Atas 58 giliran JSON: output terpanjang 16.384 (terpotong), prompt terpanjang 5.310 →
+**`num_predict` 24.576, `num_ctx` 32.541**, cara angkut **JSON**.
+
+### 9.4 Proyeksi waktu eksperimen utama (PC, berjalan terus)
+
+Dari waktu tiap run pilot JSON: tanpa thinking 0,81 jam/run; thinking 7,71 jam/run (4,16–11,21),
+ditambah ≤ 0,98 jam/run bila giliran yang dulu terpotong berlanjut ke 24.576 token.
+
+| Pilihan | Hari (rentang) |
+|---|---|
+| a. 6 lengan × 50 seed | ±53 (31–81) |
+| **b. lengan 4 dan 6 dengan 10 seed (dipilih, keputusan 9)** | **±28 (17–41)** |
+| c. lengan 4 dan 6 dihapus | ±21 (14–30) |
+| d. semua lengan thinking dihapus | ±5 |
+
+### 9.5 Catatan untuk paper
+
+- Pilihan cara angkut mengubah pemakaian alat secara besar (JSON 3 vs bawaan 48 panggilan di
+  lengan 3); dengan thinking dan JSON, lengan 4 tidak memanggil alat dalam 20 iterasi.
+- Penyimpangan dari Fase 0: perbandingan cara angkut hanya di lengan 3 (keputusan 5); aturan
+  `num_ctx` (keputusan 7); seed lengan 4 dan 6 (keputusan 9).

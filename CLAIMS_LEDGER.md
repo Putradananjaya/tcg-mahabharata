@@ -555,3 +555,19 @@ finding.
   and 0.895; H4 bootstrap 0.858 and 0.894. On this basis the human decision of
   2026-12-08 raised the seeds from 45 to 50 before any run of the study
   (docs/FASE_LLMTOOLS_0_SPEC.md 2 and 5).
+- **LLMTOOLS (follow-up study), pilot (LLMTOOLS-3)**:
+  `experiments/llmtools/pilot.py` (config `configs/llmtools/pilot.yaml`) ->
+  `results/llmtools/pilot_stage_a.json`, `results/llmtools/pilot_stage_b.json`;
+  `experiments/llmtools/pilot_settings.py` (config
+  `configs/llmtools/pilot_settings.yaml`) -> `results/llmtools/pilot_settings.json`.
+  Two pilot seeds (70000000, 70200000), so below the 10-seed bar for a claim; the
+  paper reports it only as a pilot (docs/FASE_LLMTOOLS_0_SPEC.md 1.6). What it
+  showed, read from the artifacts: in arm 3 (calculator, thinking off) the JSON
+  transport had 0/23 format failures (Wilson 95% 0.000-0.143) and Ollama's
+  native tool calling 14/68 (0.206; 0.127-0.316), so JSON is used for every arm;
+  the calculator was called 3 times in 20 iterations with JSON and 48 times with
+  native tool calling, and 0 times in 20 iterations of arm 4 (thinking on, JSON).
+  With thinking on, all 5 format failures in 35 turns were replies cut at the
+  pilot output limit of 16,384 tokens (5/35 = 0.143; 0.063-0.294). Settings of
+  the main experiment and the time projection: human decisions 7-9 of
+  2026-12-17 (docs/FASE_LLMTOOLS_3_SPEC.md 9).

@@ -1,0 +1,31 @@
+# LLMTOOLS-3 spec 5.3: settings of the main experiment from the pilot, and the time projection.
+#
+# Like the other configs in this repo, this file documents the run; the runner
+# experiments/llmtools/pilot_settings.py defines the same constants.
+
+extends: ../base.yaml
+
+experiment:
+  id: llmtools_pilot_settings
+  runner: experiments/llmtools/pilot_settings.py
+
+input:
+  stage_a: results/llmtools/pilot_stage_a.json   # transport chosen here (spec 4)
+  stage_b: results/llmtools/pilot_stage_b.json
+  turns: every LLM turn of the chosen transport, stages A and B
+
+rules:                           # Fase 0 1.6 with the human decisions of 2026-12-17
+  num_predict: ceil(1.5 x longest output)                    # decision 8: as written
+  num_ctx: ceil(1.5 x longest prompt) + num_predict           # decision 7: room for the output
+  transport: lower format-failure rate in stage A; tie -> json
+
+seeds:                           # decision 9
+  arms_1_2_3_5: the 50 main seeds (src/infrastructure/llmtools_seeds.py::main_seeds)
+  arms_4_6: the first 10 main seeds (exploratory arms, Fase 0 1.5)
+
+projection:
+  run_time: wall time of each pilot run with the chosen transport (iteration 1 to completion)
+  extra_upper: turns cut at the pilot limit run on to the new num_predict
+  options: a 6x50, b arms 4/6 with 10 seeds (chosen), c arms 4/6 dropped, d thinking dropped
+
+output: results/llmtools/pilot_settings.json
