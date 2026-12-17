@@ -40,12 +40,12 @@
 | Langkah | Status | Bukti |
 |---|---|---|
 | 1. Spec ini | selesai | commit spec |
-| 2. Kode + unit test (§1–4, §6), dengan LLM tiruan; tanpa Ollama | selesai, menunggu tinjauan manusia | `src/agents_llm/tool_{designer,transports,prompts}.py`, `experiments/llmtools/pilot.py`, `configs/llmtools/pilot.yaml`, `tests/test_llmtools_{tool_designer,transports,tool_prompts,pilot_runner}.py` |
+| 2. Kode + unit test (§1–4, §6), dengan LLM tiruan; tanpa Ollama | selesai | `src/agents_llm/tool_{designer,transports,prompts}.py`, `experiments/llmtools/pilot.py`, `configs/llmtools/pilot.yaml`, `tests/test_llmtools_{tool_designer,transports,tool_prompts,pilot_runner}.py` |
 | 3. Pilot tahap A: lengan 3 × 2 seed × 2 cara angkut (§5.1) | selesai: JSON terpilih | `results/llmtools/pilot_stage_a.json` |
 | 4. Pilot tahap B: lengan 2 dan 4 × 2 seed, cara angkut terpilih (§5.2) | selesai | `results/llmtools/pilot_stage_b.json` |
-| 5. Penetapan `num_predict`, `num_ctx`, cara angkut; proyeksi waktu (§5.3) | keputusan 7–9 selesai; artifact dibuat di PC | `experiments/llmtools/pilot_settings.py` → `results/llmtools/pilot_settings.json` |
+| 5. Penetapan `num_predict`, `num_ctx`, cara angkut; proyeksi waktu (§5.3) | selesai | `experiments/llmtools/pilot_settings.py` → `results/llmtools/pilot_settings.json` |
 
-Fase: menunggu `pilot_settings.json` dan penutupan manusia.
+Fase: **SELESAI** (ditutup manusia 2026-12-17). Berikutnya: `docs/FASE_LLMTOOLS_4_SPEC.md`.
 
 ---
 
