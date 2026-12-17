@@ -21,8 +21,8 @@
 
 | Langkah | Status | Bukti |
 |---|---|---|
-| 1. Spec ini | selesai, menunggu tinjauan manusia | commit spec |
-| 2. Kode + unit test: runner blok, status harian, penggabung (§2–5) | belum | — |
+| 1. Spec ini | selesai (disetujui manusia 2026-12-17) | commit spec |
+| 2. Kode + unit test: runner blok, status harian, penggabung (§2–5) | selesai, menunggu tinjauan manusia | `experiments/llmtools/main{,_status,_merge}.py`, `src/infrastructure/llmtools_{blocks,health}.py`, `configs/llmtools/main.yaml`, `tests/test_llmtools_main.py` |
 | 3. Blok 1 (seed i = 0, keenam lengan); tinjauan teknis manusia | belum | — |
 | 4. Blok 2–50 | belum | — |
 | 5. Penggabungan → `results/llmtools/main_runs.json` (§5) | belum | — |
@@ -56,7 +56,7 @@
 - Selebihnya seperti LLMTOOLS-3 §1–4: JSON, temperature 0,7, K = 10, maks 5 perubahan, maks 5
   panggilan alat per usulan, umpan balik `sim_lore`, pembacaan balasan ketat.
 - **`num_predict` 24.576, `num_ctx` 32.541** (`pilot_settings.json`).
-- **Timeout per panggilan: 14.524 detik (±4,0 jam)** — usulan, menunggu persetujuan manusia.
+- **Timeout per panggilan: 14.524 detik (±4,0 jam)** (disetujui manusia 2026-12-17).
   Aturan: ceil(1,5 × (`num_predict` / kecepatan generasi paling lambat di pilot, 2,55 token/s
   + bagian non-generasi terlama di pilot, 45 s)). Timeout pilot (7.200 s) akan memotong balasan
   sepanjang `num_predict` pada kecepatan itu (±161 menit).
@@ -67,7 +67,7 @@
 
 - **Blok b = 1, …, 50 ↔ seed i = b − 1.** Blok 1–10 berisi keenam lengan (±25,6 jam per blok);
   blok 11–50 berisi lengan 1, 2, 3, 5 (±10,1 jam per blok). Total ±28 hari (LLMTOOLS-3 §9.4).
-- **Urutan lengan dalam blok: 1, 3, 5, 2, 4, 6** — usulan, menunggu persetujuan manusia.
+- **Urutan lengan dalam blok: 1, 3, 5, 2, 4, 6** (disetujui manusia 2026-12-17).
   Lengan tanpa thinking (cepat) lebih dulu, agar masalah teknis terlihat dalam beberapa jam.
 - **Blok dijalankan berurutan**: blok b baru boleh mulai jika artifact blok b − 1 ada. Jadi
   himpunan blok yang selesai selalu 1, …, k, dan semua lengan punya seed yang sama.

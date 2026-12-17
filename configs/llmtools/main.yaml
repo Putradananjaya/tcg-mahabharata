@@ -1,0 +1,39 @@
+# LLMTOOLS-4 main experiment, one seed block per command (docs/FASE_LLMTOOLS_4_SPEC.md).
+#
+# Like the other configs in this repo, this file documents the run; the modules
+# below define the same values, and the settings are read from the pilot artifact.
+
+extends: ../base.yaml
+
+experiment:
+  id: llmtools_main
+  runner: experiments/llmtools/main.py            # --block b, b = 1..50, in order
+  status: experiments/llmtools/main_status.py     # daily technical check, read-only
+  merge: experiments/llmtools/main_merge.py       # once, after block 50
+  blocks: src/infrastructure/llmtools_blocks.py   # plan, arm order, timeout rule
+  health: src/infrastructure/llmtools_health.py   # technical summary and flags (no outcomes)
+
+settings:                       # from results/llmtools/pilot_settings.json (LLMTOOLS-3 decisions 7-8)
+  transport: json
+  num_predict: 24576
+  num_ctx: 32541
+  call_timeout_s: 14524         # ceil(1.5 x (num_predict / slowest pilot speed + longest non-generation part))
+  temperature: 0.7
+  keep_alive: 10m
+  model: "qwen3.5:9b"           # build 56671c2ab938, Ollama 0.40.21 (Fase 0 3.2)
+
+designer: as LLMTOOLS-3 (sim_lore, K = 10, max 5 changes, max 5 tool calls, strict reading)
+
+blocks:                         # human decisions 2026-12-17
+  block_b: main seed i = b - 1, run_seed = 50000000 + i * 200000
+  arm_order: [1, 3, 5, 2, 4, 6]
+  arms_1_2_3_5: blocks 1-50
+  arms_4_6: blocks 1-10         # LLMTOOLS-3 decision 9
+  order: block b needs the artifact of block b - 1
+  log: technical only (no D, balance, lore, acceptance)
+  guard: Ollama version, model digest, settings, pilot settings, surrogate files, code versions
+
+output:
+  block: results/llmtools/main/block_bb.json      # commit and push after each block
+  merged: results/llmtools/main_runs.json
+  checkpoints: results/llmtools/checkpoints/main/ # not committed

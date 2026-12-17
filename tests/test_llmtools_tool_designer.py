@@ -100,7 +100,7 @@ def native_call(name="mechanics_calculator", **changes) -> dict:
 
 
 def run(arm_number, transport, replies, checkpoint_path=None, num_ctx=32768, num_predict=16384, think=None,
-        tool="arm"):
+        tool="arm", log=None, log_outcomes=True):
     arm = ARMS[arm_number]
     send = (FixtureGenerate if transport == "json" else FixtureChat)(replies)
     settings = LlmSettings("fixture-model", arm.think if think is None else think, num_ctx, num_predict, 1)
@@ -108,7 +108,8 @@ def run(arm_number, transport, replies, checkpoint_path=None, num_ctx=32768, num
     the_tool = (MechanicsCalculator() if arm.tool else None) if tool == "arm" else tool
     evaluator = FixtureEvaluator()
     record = run_tool_designer(SMART_START, arm, factory, the_tool, evaluator, FIXTURE_RUN_SEED,
-                               checkpoint_path=checkpoint_path, log=lambda *_: None)
+                               checkpoint_path=checkpoint_path, log=log or (lambda *_: None),
+                               log_outcomes=log_outcomes)
     return record, send, evaluator
 
 
@@ -259,6 +260,17 @@ class TestGuardsAndSessions:
         run(3, "json", [proposal(rjs_karna_hp=100)], checkpoint)
         with pytest.raises(ValueError, match="different settings"):
             run(3, "native", [chat_text(proposal(rjs_karna_hp=100))], checkpoint)
+
+
+class TestLogWithoutOutcomes:
+    def test_balance_and_lore_stay_out_of_the_log(self):
+        lines = []
+        record, _, _ = run(3, "json", [propose(rjs_karna_hp=80), propose(rjs_karna_hp=100)],
+                           log=lines.append, log_outcomes=False)
+        assert record["iterations"][0]["evaluation"] is not None
+        assert lines and all("max_dev" not in line and "balanced" not in line and "lore" not in line
+                             for line in lines)
+        assert "usable, 1 change(s)" in lines[0]
 
 
 class FixtureModel:

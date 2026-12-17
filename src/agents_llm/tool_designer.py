@@ -36,6 +36,7 @@ import hashlib
 import json
 import os
 import pickle
+import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -60,6 +61,8 @@ DESIGN = "llmtools-3"
 MODE = "sim_lore"                  # every arm (spec 1)
 MISSING_CHANGES_ERROR = 'the value "changes" is missing'
 NOT_RUN_REASON = "beyond the limit of tool calls for this proposal"
+REPLACE_ATTEMPTS = 10                # checkpoint rename on Windows, see _write_atomic
+REPLACE_RETRY_S = 1.0
 
 
 @dataclass(frozen=True)
@@ -109,10 +112,19 @@ def _sha256(text: str) -> str:
 
 
 def _write_atomic(path: Path, data: dict) -> None:
+    """Write to a temporary file, then rename. On Windows the rename fails while another
+    process (e.g. the daily status check) has the file open; it is retried a few times."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(data, indent=2))
-    os.replace(tmp, path)
+    for attempt in range(REPLACE_ATTEMPTS):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if attempt == REPLACE_ATTEMPTS - 1:
+                raise
+            time.sleep(REPLACE_RETRY_S)
 
 
 def invalid_call(session: ToolSession, raw_input, errors: list) -> ToolCallRecord:
@@ -182,12 +194,14 @@ def run_tool_designer(theta_start: dict, arm: Arm, factory, tool, evaluate, run_
                       k_max: int = K_MAX, max_changes: int = MAX_CHANGES,
                       max_tool_calls: int = MAX_TOOL_CALLS_PER_ITERATION, n_feedback: int = N_FEEDBACK,
                       n_validate: int = N_VALIDATE, bounds: dict = BOUNDS, checkpoint_path=None,
-                      log=print) -> dict:
+                      log=print, log_outcomes: bool = True) -> dict:
     """Run (or resume) one run of one arm and return its complete, JSON-serializable record.
 
     factory: src.agents_llm.tool_transports.ConversationFactory (transport + LLM settings).
     tool: an object of src/tools/interface.py (None for arms 1-2).
     evaluate(theta, n_per_cell, base_seed) -> evaluate_theta result.
+    log_outcomes=False keeps balance and lore out of the log (main experiment, LLMTOOLS-4 decision 2);
+    the record is the same either way.
     """
     _check_arm(arm, factory, tool)
     num_ctx, num_predict = factory.settings.num_ctx, factory.settings.num_predict
@@ -300,7 +314,9 @@ def run_tool_designer(theta_start: dict, arm: Arm, factory, tool, evaluate, run_
         if checkpoint is not None:
             _write_atomic(checkpoint, state)
 
-        if record["usable"]:
+        if record["usable"] and not log_outcomes:
+            status = f"usable, {record['n_changes']} change(s)"
+        elif record["usable"]:
             status = (f"from {anchor['iteration']}, {record['n_changes']} change(s), "
                       f"max_dev={record['evaluation']['max_cell_deviation_pp']:.1f}pp, "
                       f"balanced={record['evaluation']['balanced']}, lore={record['lore']['n_satisfied']}/18")
